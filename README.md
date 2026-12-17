@@ -1,6 +1,6 @@
-# IIT Kanpur — AI-Native Software Engineering Study Material
+# IIT Kharagpur — AI-Native Software Engineering Study Material
 
-Personal study notes for the IIT Kanpur **AI-Native Software Engineering** course.
+Personal study notes for the IIT Kharagpur **AI-Native Software Engineering** course.
 
 **Education and practice only. No commercial use.**
 
