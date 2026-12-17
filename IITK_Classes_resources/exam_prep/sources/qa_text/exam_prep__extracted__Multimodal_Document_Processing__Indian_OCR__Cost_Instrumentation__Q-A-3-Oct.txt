@@ -1,0 +1,264 @@
+                              Question                                                                  Answer
+
+                                                                         Most chat models take text, not a PDF file. A Python PDF library
+ As we know LLM SDK ---> can we load directly pdf to LLM? why we
+                                                                         pulls the text out, and you put that text in the prompt. Some APIs
+                  need pdf python libraries
+                                                                             accept a PDF upload, but they still extract the text for you.
+
+what is the usecase/ problem we are trying to solve here considering    It helps to understand how to extract pdf, do processing of files and
+         the over all software engineering course curriculam?                                   feed to LLM as well
+
+   Separating text and images breaks document sequencing and             Read the file from top to bottom and keep one list in that order: a
+  misleads the LLM. How can we extract and send data in the exact      text block, then the picture, then the next text. Send that same list to
+       order it appears in the original PDF, Word, or Excel file?            the model. Do not send all text first and all pictures after.
+
+                                                                        “Feed” means you put that ordered list into the API call as the user
+   what do you meant by feed to LLM? can you please elaborate?           message. The model then reads it top to bottom, the same way a
+                                                                                               person reads the file.
+    Isn't pdfs not ideal for extraction and editing stuff. LLMs prefer     Yes. HTML is easier for the model because the tags show a
+ html/XML files over pdfs, is there a way we can convert pdfs to html heading, a table, or a picture. You can turn a PDF into HTML, but no
+using a parser(with at least 95% accuracy) and then feed data to llms.    parser stays at 95% on every file — scans and odd layouts fall
+  DO the following packages, that we are dicussing, have the same      short. Those Python packages do the same job: read the PDF’s text
+                          underlying principles?                                       and positions, then rebuild the order.
+
+                                                                         The library gives each page as blocks already sorted from top to
+                                                                         bottom. Loop those blocks and append text or the image as you
+                                                                           meet them. That list is the order you send. import pymupdf
+
+                                                                                                        parts = []
+I meant to ask how we can maintain exact order sequence of data with                   for page in pymupdf.open("file.pdf"):
+             text/image extraction libraries. with example                          for block in page.get_text("dict")["blocks"]:
+                                                                                              if block["type"] == 0: # text
+                                                                            parts.append("".join(s["text"] for line in block["lines"] for s in
+                                                                                                     line["spans"]))
+                                                                                           elif block["type"] == 1: # image
+                                                                                            parts.append(block["image"])
+                                                                        A real-world use case could be an AI-powered document processing
+                                                                         system for banks, hospitals, or insurance companies. Users upload
+                                                                        documents such as PDFs, scanned images, or Excel/CSV files. The
+                                                                           system extracts information using PDF extraction tools and OCR,
+   I am looking for a real time scenario/use case to understand it
+                                                                        identifies and anonymizes sensitive information, and uses AI models
+more..please put more light on this.. I am struggling to understand how
+                                                                         to analyze the extracted content. Celery workers handle these time-
+         this fit in the over all AI engineering scenario. Thanks
+                                                                          consuming tasks asynchronously, while webhooks notify the client
+                                                                              once processing is complete. This demonstrates how data
+                                                                          processing, AI models, and backend technologies work together to
+                                                                                            build a real-world AI application.
+
+                                                                            It returns an empty list. It does not throw. The method name is
+  what will happen if a page doesn't contain any image and we write
+                                                                           get_images(), not get_image(). On empty, Nothing breaks. Your
+                       get_image() for that page
+                                                                         image loop runs zero times, and you send only the text. It fails only if
+       Will it throw any exception or return something 'empty'
+                                                                            your code assumes an image is there, like reading images[0].
+
+                                                                          A text watermark comes out as text. A logo watermark comes out
+ if a pdf contains watermarks then it will extracted as image or text?
+                                                                          as an image. There is no sure delete button. You can skip an item
+                and if there is any method to remove it?
+                                                                           that repeats on every page, but that can also drop real content.
+
+So most commercial llms use same pdf parsers? Do different models The models do not each run their own parser. If you extract the PDF
+  use different parser, I think they mostly call a python mcp. So, my   once and save that text, every model sees the same words. Upload
+question is do differnt models capture the same pdf differently? some the file to each provider and their extractors can drop different bits.
+ context loss/gain kind of stuff, and should we feed a pdf to different  Parse once, then reuse that text. That costs less than sending the
+       llms, but that increases the cost, is there a better way?                              PDF to many models.
+ Small suggestion: instead of going deep into individual libraries like
+  MuPDF, can we focus more on the agentic approach used in the             One agent is enough. Tell it to read the file from top to bottom, copy
+                          industry today?                                   only what is on the page, and ignore orders written inside the file.
+
+For example, how to give the right instructions, define do’s and don’ts, Use one parser tool. If the text comes back empty, retry once, then
+ choose the right tools, and handle extraction, retries, and fallbacks.  try a second parser or send the page as a picture. Stop after that.
+
+A practical outcome could be: by the end of the session, we should be The result is an ordered list of text and images, or a clear “could not
+ able to design a small agent workflow for document extraction, with read this file” error. Parse once and reuse that text. Do not send the
+   clear instructions, tool selection, fallback handling, and expected                         PDF to many models.
+                                   output.
+
+     How to handle scenario where the file size is huge and not               Do not load the whole file. Read one page at a time, send that
+ recommended to load into the memory all at once (how to integrate         piece, then drop it before the next page. A stream gives you the file
+                      streams/chunks) here                                             in pieces, so only one piece sits in memory.
+                                                                               Yes. pd.read_csv() loads the whole file into memory. Pass
+   pd.read_csv will itself load the entire file and then we will have to
+                                                                                   chunksize so it hands you one small piece at a time:
+ iterate over pages and rows of the file which is already loaded in the
+                                                                           pd.read_csv(path, chunksize=1000). Process that piece, then take
+                              memory right?
+                                                                                                        the next one.
+      Here we are doing our POC on document which is good.
+       But I want to know how pixels in images are managed.
+                                                                           A picture is a grid of numbers, one color per pixel. The model was
+                                                                           trained on blurry-to-sharp pairs, so it writes a new denser grid that
+                               Example:
+                                                                            looks sharper — it guesses detail; it does not recover the original
+There are AI models in which images are uploaded and it is enhancing
+                                                                                                          pixels.
+                              the pixels.
+                       How is that achieved?
+                      in the context of this session,
+  if we give pdf to any foundational mode, the first thing it does is, it
+                                                                          A normal PDF upload is extracted by the chat app before the model
+starts writing the code (shared in this session) to read the pdf file and
+                                                                          sees words. If the app has a code tool, the model only sends a tool
+                   convert into text and sends it to llm,
+                                                                           call; the client runs that code in a sandbox and pastes the output
+ how does that flow work ? how code generation and code execution
+                                                                             back as the next message. The model never runs code itself.
+  done by chat client ? i believe it has code execution mcl tool ? how
+                             does that work ?
+
+                                                                           Use Pillow to resize, crop, and turn the picture into RGB before you
+          when pillow and when opencv for preprocessing ?                  send it. Use OpenCV to clean a scan: straighten it, raise contrast,
+                                                                                   remove noise, or make the text stand out for OCR.
+                                                                             Alpha is the A in RGBA. It sets how see-through a pixel is: 0 is
+          what is alpha tranparency in rgba? when to use?                  invisible, 255 is solid. Use it when something should show what is
+                                                                                  behind it, like a watermark, a fade, or a glass overlay.
+
+Adding to above (Jishan's) question, how can we ground an LLM with          A job walks each on-prem file, pulls the text in order, splits it into
+   thousands of on-prem documents (PDFs, Word, Excel, CSV,                 small chunks, and saves those chunks with their embeddings in a
+  images)? Do we need to process and extract all this data into a             database. When someone asks a question, you search that
+ database first, or is there a different ingestion pipeline? Could you     database for the closest chunks and send only those to the model.
+                     explain the workflow in detail?                                You do not put thousands of files in the prompt.
+
+                                                                        Use Pillow to open, resize, crop, rotate, or change the file type. Use
+     when to use OpenCV vs Pillow? please explain. we need to
+                                                                          OpenCV when the computer must see the picture: edges, faces,
+understand those and some scenarios.. All these code AI can write for
+                                                                         shapes, or video frames. The AI can write either. You still pick the
+                               us
+                                                                                                    library for the job.
+                                                                         No. The agent uses OpenCV only if you gave it that tool. If you did
+ suppose I ask an ai agent to analyze an mp4 file. can I assume that it
+                                                                          not, it may skip the video or use something else, like ffmpeg. List
+                         will call open_cv for it?
+                                                                                     the tool and tell it to pull frames with that tool.
+                                                                          For an image, send the picture to a vision model and ask it to say
+  How can we generate descriptive text explanations detailing exactly    what is in it. For a video, pull frames with ffmpeg or OpenCV, send
+what is happening in a video or what a specific image contains? What those frames in order to the same model, and ask what happens
+          are the best way for video and image captioning?              from frame to frame. Some models, like Gemini, can take the video
+                                                                                                         file directly.
+                                                                         Opening and closing are the combos. Use those when you want to
+if morphology is combo of dilation and erosion why not just use morph wipe specks or fill tiny holes and keep the shape the same size. Use
+                   in the code, when to use morph?                       erosion or dilation alone when you only want the object to shrink or
+                                                                                                             grow
+  For example, if our goal is to find a specific person across a large
+                                                                          A vision LLM is a weak fit. It is slow, costly, and not built to match a
+collection of group photos, is a Vision LLM the best tool for the job, or
+                                                                           person. Detect each face, turn it into a number vector with a face
+ are there more optimized computer vision techniques or any coding
+                                                                          model, save those vectors, and find the closest match to the person
+techniques available? Could you explain the alternative workflows for
+                                                                                                         you want.
+                           facial identification?
+                                                                          No. A clean screenshot can go straight to Tesseract. Clean a messy
+   For text extraction from original image ---> preprocessing means
+                                                                            scan first: grayscale, threshold, and straighten it. Use dilate and
+ always a noise removal (including dilate and erode) before going for
+                                                                            erode only when specks or broken letters are there. On a clean
+                               pytesseract?
+                                                                                           image, those steps can hurt the text.
+                                                                            A face model turns one face crop into a list of numbers, called a
+  Could you explain how to create image vectors and use them for          vector. Save that list for the person. On a new photo, make a vector
+                      person identification?                              for each face and pick the saved list that is closest. If the distance is
+                                                                                              small enough, it is that person.
+
+                                                                            OCR libraries spend no model tokens, so use them first to get the
+Token economics perspective which is recommended frontier models
+                                                                           text. Call a frontier model only when you need it to understand that
+                    or OCR python libraries?
+                                                                            text. Paying a frontier model to read every page is the costly path.
+
+                                                                          The OpenAI and Anthropic Python SDKs retry a failed call, and you
+Do we have any equivalent of "ai" sdk in python so that it will do most   can stop it with a timeout. You still add each reply to the messages
+ of the heavy lifting for us like appending all the chat completions in   list yourself. PydanticAI or LangChain will keep that list and the tool
+      messages array, expose inbuilt functions to retry/abort etc.             loop for you. There is no official Python copy of the Vercel ai
+                                                                                                         package.
+                                                                           You do not count words. The provider charges by picture size. A
+                                                                            rough Anthropic estimate is width times height divided by 750.
+  How to calculate or understand the approx no. of tokens would be
+                                                                           OpenAI adds a small base cost plus more for each 512-pixel tile.
+       consumed by LLM for any image before processing ?
+                                                                             Send one test image and read the usage field to see the real
+                                                                                                      number.
+
+ In the given OpenAI chat API example, we pass both text and image
+                                                                           The image goes in the user message. System and developer roles
+data under the role: "user" attribute to receive a response. Is this input
+                                                                           take text rules, not the picture. Use system for standing rules, like
+payload strictly limited to the user role, or can images also be included
+                                                                           "describe only what is visible," and put each new photo in the user
+  in the "system" or "developer" roles? Could you provide a real-world
+                                                                                                         message.
+          scenario where a different role would be appropriate?
+
+ In the given OpenAI chat API example, we pass both text and image
+                                                                           The image goes in the user message. System and developer roles
+data under the role: "user" attribute to receive a response. Is this input
+                                                                           take text rules, not the picture. Use system for standing rules, like
+payload strictly limited to the user role, or can images also be included
+                                                                           "describe only what is visible," and put each new photo in the user
+  in the "system" or "developer" roles? Could you provide a real-world
+                                                                                                         message.
+          scenario where a different role would be appropriate?
+
+                                                                          The OpenAI and Anthropic Python SDKs retry a failed call, and you
+Do we have any equivalent of "ai" sdk in python so that it will do most   can stop it with a timeout. You still add each reply to the messages
+ of the heavy lifting for us like appending all the chat completions in   list yourself. PydanticAI or LangChain will keep that list and the tool
+      messages array, expose inbuilt functions to retry/abort etc.             loop for you. There is no official Python copy of the Vercel ai
+                                                                                                         package.
+                                                                          Keep FastAPI for the REST API. Heavy CPU work should run in a
+ Which python framework we should use for CPU-bound heavy tasks
+                                                                          separate worker, such as Celery or a process pool. The API only
+     which can also support general rest API features as well?
+                                                                                          takes the job and returns the result.
+  What does a "delay" actually do in Python, and what are its common      delay() does not pause. It drops the job on a queue and returns at
+ use cases? Should it only be used within a task queue? Also, how can      once, so the API does not wait. Use it for slow work like OCR or
+   we build a task queue system, set up multiple queues, and route a      video. Name a queue, start a worker for that queue, and send the
+                    specific task to a specific queue?                                    job with apply_async(queue="ocr").
+                                                                         The worker saves the result. It does not message the browser. Your
+the client need to poll or celery worker puts the response in queue then
+                                                                         API returns a job id. The client asks that id until the result is ready. A
+     on client side we would need to write handler for the response
+                                                                           handler on the client is only needed if you push the result over a
+                                message ?
+                                                                                                       WebSocket.
+
+                                                                           The broker gives each job to one worker and takes it off the queue.
+  How does Celery make sure that one task is not picked by mutiple
+                                                                              A second worker does not see it. If that worker dies before it
+                           workers?
+                                                                             finishes, the broker can hand the same job to another worker.
+
+  Can Celery workers talk to each other directly, or should we use           Workers should not call FastAPI to talk to each other. One worker
+FastAPI endpoints to handle communication between them? What are              puts the next job on the queue, or writes a result the next worker
+                        the best practices?                                             reads. FastAPI stays the door for the client.
+                                                                           Celery expects a broker such as Redis. A database can act as a job
+                                                                           list: a worker locks one pending row and marks it done. That is your
+    can we use DB instead of broker if broker infra not available ?
+                                                                           own queue, not a normal Celery setup. Use it only when you cannot
+                                                                                                          run Redis.
+                                                                               The frontend talks only to FastAPI. FastAPI puts the job on the
+   Does like that either FASTApi or Celery request from front end?
+                                                                                           queue. Celery never sees the browser.
+
+                                                                           One queue runs in arrival order, but several workers can finish jobs
+       so sequence matters while processing tasks in queues ?
+                                                                            out of order. If order matters, use one worker or chain the jobs.
+
+If there are multiple messages with different format, how would it know You pick the queue when you send the job. Each worker listens to
+which worker should process which message ? Or is there any generic its own queue. The message is Celery’s own shape: a task name
+           message format which we are expected to follow?                                      plus its arguments.
+there can be webhooks as well to inform client about completion of job Yes. When the job finishes, your code can POST a webhook to the
+                                   ?                                            client. The client can also keep asking the job id.
+                                                      Name the queues in Celery, for example ocr and video.
+                                                          Tie each task to one queue in the Celery routes.
+                                                   Start one worker per queue: celery -Q ocr and celery -Q video.
+How to implement and use multiple task queues?
+                                                       From FastAPI, call that task. It lands on its own queue.
+                                                 The ocr worker never takes a video job, and the video worker never
+                                                                         takes an OCR job.
+

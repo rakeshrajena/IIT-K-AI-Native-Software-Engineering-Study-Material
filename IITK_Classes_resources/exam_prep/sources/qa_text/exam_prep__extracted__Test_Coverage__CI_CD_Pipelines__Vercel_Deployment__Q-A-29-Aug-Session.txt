@@ -1,0 +1,226 @@
+                               Question                                                                          Answer
+                          What is CD in CI/CD?                                  CD stands for Continuous Delivery / Continuous Deployment (both are used)
+
+     Does OrderMithra is purely meant for E-commerce purposes?                                                           no
+
+                                                                             The GitLab pipeline does not deploy. Vercel already does that — preview URL on the
+                                                                                              merge request, live site when you merge to main.
+
+                                                                             GitLab’s job is the check: install, lint, tests, maybe a build. If that fails, the MR stays
+ If we already deploy to Vercel, what does the GitLab pipeline do in the
+                                                                                                            red and you don’t merge.
+                       deployment process?why ?
+
+                                                                      Why: one place deploys (Vercel), one place says “this change is allowed to merge”
+                                                                    (GitLab). Two deployers on the same commit just fight. Tests still need to run in GitLab
+                                                                                             even if nobody opens the Vercel log.
+ when do we write the testing framework before deployment? in which      Write and pass the test suite locally first——then wire it into the CI workflow ;
+                                 step ?                                                 deployment is gated on that suite going green.
+                                                                     Turn coverage on, read the report, write tests for the red lines (including else, errors,
+                                                                                           empty data). Repeat until it says 100%.
+
+                                                                                      That only means those lines ran. It does not mean the app is right.
+                  how to achieve 100% test coverage ?
+                                                                             You usually should not chase 100% of a Next.js app. Skip generated files and config,
+                                                                             and cover your real logic well. If a class or CI job demands 100%, exclude the junk in
+                                                                              the coverage config and test the rest properly — don’t add empty tests just to paint
+                                                                                                                     lines green.
+                                                                                         Mock the call, but don't stop at toHaveBeenCalledTimes(1)
+  how important is it to test network calls in tests involving signout? Is
+                toHaveBeenCalledTimes(1) enough?                       Assert the arguments and the resulting state (token cleared, redirect fired), including
+                                                                                                         on a rejected call
+                                                                       Diffblue Cover is the main one built for this: it autonomously generates JUnit tests for
+Is there any AI Testing Framework that can test backend Java Programs?
+                                                                                 Java backends, with Qodo Gen and Parasoft Jtest as alternatives.
+Can we just say JEST works only on server side component and not on          No — Jest is the usual tool for client components; server components are the ones
+                            client side ?                                                              that are awkward to test in Jest.
+                                                                                RTL is enough: mock session/auth and next/navigation, then assert those.
+To assert resulting state like session state or redirect fired do we need
+                Playwright or is RTL suited for that also?
+                                                                                Use Playwright only if you need a real browser cookie and a real page change.
+                   can Jest do test coverage metrics                               Yes — Jest has coverage built in and can be done using jest—coverage
+                                                                                  Diffblue Cover expects Maven or Gradle so it can compile and run JUnit.
+  Are these tools also able to generate and test cases for legacy Java
+           projects which are not maven or gradle projects?                    Copilot/Cursor can still write tests for Ant or raw javac projects, but you have to
+                                                                                                   compile and run those tests yourself.
+                                                                                 It means RTL does not open your real app — it only mounts one piece, e.g.
+                                                                                           render(<LogoutButton />), on a fake page in memory.
+what doyou mean by building fake Component on screen? any example
+                               please
+                                                                            You click that button in the test and check router.push('/login'); nothing is running on
+                                                                                                                   localhost.
+
+                                                                                Arrange is just “set up,” not a library. Jest runs the test; it does not draw React.
+  Arrange should also be a part of Component Testing Library right?
+            Because jest cannot render the component?                          Testing Library’s render(<YourComponent />) is that arrange step — it puts the
+                                                                                                       component on the fake screen.
+
+                                                                            Yes for the component part: putting it on screen (render) is React Testing Library, not
+  Based on the professor's question: Arrange will fall under jest or
+                                                                                                                     Jest.
+ component testing(React Testing library), Arrange should fall under
+ React Testing Library because it includes component building part
+                                                                             The rest of Arrange can still be Jest — jest.mock, fake data, spies — before you call
+                     which jest cannot handle?
+                                                                                                                     render.
+                                                                                            fireEvent fires one raw DOM event (like a single click).
+
+          what is the difference b/w fireEvent and userEvent
+                                                                            userEvent behaves more like a real person (pointer down/up, typing, tab) — use that in
+                                                                                                                   tests.
+                                                                                Hit the real model in a slow/nightly (or eval) test and check shape, not one exact
+ If we wanted to test the output of the actual LLM, then how can we do                    sentence: JSON fields, non-empty answer, no banned words.
+                                  that?
+                                                                                        Exact-string asserts flake because the model rewords every time
+
+                                                                                Hit the real model in a slow/nightly (or eval) test and check shape, not one exact
+                                                                                          sentence: JSON fields, non-empty answer, no banned words.
+
+                                                                                        Exact-string asserts flake because the model rewords every time.
+
+                                                                                but if exectution of function is depends upnon LLM in tool interface and if we are
+                                                                                 mocking LLM, how this will help in testing in real case, LLM answer can not be
+but if exectution of function is depends upnon LLM in tool interface and                                          predicatable still?
+ if we are mocking LLM, how this will help in testing in real case, LLM
+                  answer can not be predicatable still?                       ### If we mock the LLM, how does that help when the real answer is unpredictable?
+                                                                             The mock tests **your** code: tool wiring, parsing, error paths — with a fake reply you
+                                                                             control. It does not prove the live model is good; that still needs a separate eval on the
+                                                                                                                     real API.
+                                                                               Mocking the LLM tests your code (tool calls, parsing, errors) with a fake reply you
+                                                                                                           control — not the live model.
+
+                                                                                The real, unpredictable answers still need a separate eval against the actual API.
+
+                                                                             It can spit out lots of tests in one go, but they are often shallow, mock the wrong thing,
+ What would happen if I just tell AI “Create tests for me for this app”
+                                                                                                                      or don’t run.
+wont it create all tests in one go? Does it not do a good job when it does
+                                   that?
+                                                                                  Better: one screen or function at a time, run the tests, then fix what failed.
+                                                                                  Yes — run the real model and assert on properties instead of exact strings:
+ Is there any way to test the non-deterministic text directly instead of
+                                                                             schema/JSON validity, required fields present, constraints satisfied, or may be an LLM-
+                               mocking it?
+                                                                                                                as-judge score
+                                                                              A stronger, slower model often writes cleaner tests, but it still guesses APIs and can’t
+ What if I use one of the better models? Something like Claude Opus 5                                    see a red suite until you run it.
+ with High Effort? It would be expensive but maybe gove robust output
+                                                                              Paying more does not replace doing one area at a time and actually running the tests.
+
+                                                                               Write one test file for the page/route: mock useSession once and render that page.
+For a App Router route with multiple files do we write a single test file for
+       the route or for each file when they are interdependent with
+                                                                              Add a separate test file only if a helper or server action has real logic of its own — not
+                                useSession()?
+                                                                                                     for every small file that just shares session.
+
+                                                                                 Use snapshots on a small, stable UI (icon, badge, simple card) so an accidental
+                                                                                                      HTML/class change fails the test.
+can you please explain in which scenario snapshot testing can be used?
+
+                                                                                 Don’t snapshot a whole page, LLM text, or anything that changes every commit.
+
+                                                                              No. Branch coverage only means both sides of an if/else (or ternary) in that code ran.
+Line coverage is easier than branch coverage, does the branch coverage
+         need complex component access across application              You do that with different props or session in the same unit test — you don’t need to
+                                                                                                    click through the whole app.
+
+                                                                                          Import from @ai-sdk/react (npm i @ai-sdk/react), not ai/react.
+ yes, becase i am getting error - Error: Module not found: Can't resolve
+                                'ai/react'                               If the course still uses ai/react, install the older ai version from the setup guide instead
+                                                                                                           of mixing new packages.
+                Vercel CLI 59.10.0 (Node.js 22.23.1)
+Error: Could not find “~\Work\EPGC\Test Coverage,CICD Pipelines &
+    Vercel Deployment\drive-download-20260829T043646Z-1-
+001\ordermitra\Deployment\drive-download-20260829T043646Z-1-
+                001\ordermitra\node_modules\.bin”
+              node:internal/modules/cjs/loader:1433
+                             throw err;
+                                 ^
+
+                      Error: Cannot find module
+          'C:\Users\Sunando\Work\EPGC\jest\bin\jest.js'
+                    at Function._resolveFilename                    Your project is missing its dependencies, specifically jest, so the command can't find
+            (node:internal/modules/cjs/loader:1430:15)                                                        it.
+at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+                     at resolveForCJSWithHooks                      Run npm install in your project folder to download all the missing files and try again!
+            (node:internal/modules/cjs/loader:1045:22)
+   at Function._load (node:internal/modules/cjs/loader:1216:25)
+  at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+          at Function.executeUserEntryPoint [as runMain]
+              (node:internal/modules/run_main:171:5)
+          at node:internal/main/run_main_module:36:49 {
+                   code: 'MODULE_NOT_FOUND',
+                            requireStack: []
+                                   }
+
+                        Node.js v22.23.1
+                                                                           Use Playwright or Cypress to test the full flow from your NextJS frontend all the way to
+What can we use to check complete end-to-end integeration test for                                         your NestJS backend.
+                      NextJS and NestJS ?
+                                                                           They open a real browser and click through your app exactly like a human user would!
+
+                                                                                            A strong Claude (Opus / high effort) is usually paid.
+Claude will need paid subscription right? Which other agent can I use
+                  that will be free for this exercise?                     For this exercise you can use Cursor’s included model, GitHub Copilot Free, Google
+                                                                              Gemini, or a local model (Ollama) — same job: draft tests, then you run them.
+
+                                                                                       Yes for writing tests — an agent can open a PR with new tests.
+  is it possible to have pipeline with Agents, so it is easy to do these
+                                  testing                                  The pipeline should still run npm test / Playwright; don’t let a chat agent decide pass
+                                                                                                                    or fail.
+                                                                           Handoff is the repo, not a chat: one agent writes tests and opens a PR, CI runs them,
+i mean are there any agentic pipelines, not the jenkins or so - > what i                           the next agent reads the log and fixes.
+would like to know is the handoff between the agents , how the agents
+             should be configured etc to achieve the goal                   Give each agent one job, the same codebase, and “stop when tests pass” — don’t
+                                                                                                   chain five chats and call that a pipeline.
+                                                                            Yes. Nest: call the real HTTP API with a test database (Supertest). Next: a few pages
+                                                                                                against that API, or Playwright for the browser.
+              Is there any way to do integration testing?
+
+                                                                                            Mock only outsiders (LLM, email), not your own app.
+
+                                                                           Spin up a real broker in tests (Testcontainers Kafka/Rabbit), publish a message, and
+   Have can we test Kafka or RabbitMq flow and the microservices                      check the consumer wrote to the DB or called the next service.
+                        architecture setup?
+                                                                              Unit-test each service with a fake bus; use the real queue only for that handoff.
+                                                                         No, not for this testing/CI class. n8n is a visual workflow tool (webhooks, LLM steps).
+    are we going to use n8n tool for the ai workflows , which is an
+                            opensource                                     Tests still run in Jest/Playwright and GitLab; n8n can glue product AI later, but it
+                                                                                                       doesn’t replace that pipeline.
+
+          Is this part about how I can deploy in production?                                                     Yes
+                                                                                   Both. GitHub/GitLab is where the code lives and where tests run.
+          Is this part about how I can deploy in production?
+                Or only integrating code base in github?
+                                                                        Vercel is the production (and preview) deploy — merging to main updates the live site,
+                             Kindly answer
+                                                                                                         not GitHub by itself.
+
+    Will Professor show how to do prod migration of these codes?                               we will try to show a small version demo
+
+                                                                        Yes. The mock never reads your system prompt, so a prompt change still matches the
+How prompt drift can cause issue if a system prompt is changed if we                            fake reply and the test stays green.
+mock the LLM response? The assertion will still pass as it will compare
+       the actual output against the mocked response right?             Catch drift by checking the prompt you sent, or with a real-LLM eval — not by mocking
+                                                                                                              the answer.
+                                                                                  Separate. If the repo is on GitHub, GitHub Actions is the pipeline.
+Do we need to configure jenkins also for github workflow or is separate
+                             altogether?                                 Jenkins is a different CI box — you don’t add it unless you’re already on Jenkins and
+                                                                                                               migrating.
+
+    real-LLM eval will be covered sometime later ? please confirm                                            live answered
+
+                                                                                            No. GitHub provides the machine (the runner).
+
+    in github actions ci, hardware/infra we only need to provide ?
+                                                                         You provide the workflow YAML and secrets — your own hardware only if you choose
+                                                                                                          self-hosted runners.
+ in Case of GIT workflow, where we can mention any command to run       In the workflow YAML under jobs.<job>.steps, add a run: npm test step (e.g. npx jest or
+                             .test.tsx file                                              npx vitest run) after the checkout and npm ci steps.
+                                                                            In two places: GitHub's environment: key on the job (with per-environment secrets
+where we need to configure the env type like : prod, dev, staging or qa?               and approval rules), and Vercel's environment variables per
+                                                                                                Production/Preview/Development scope.
+
+                  github actions ci we have to pay ?                       no for personal usage , but for enterprise, there are other settings, check official docs
+

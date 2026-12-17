@@ -1,0 +1,7 @@
+{
+  "name": "f2-practice-solutions",
+  "version": "1.0.0",
+  "description": "Reference solutions for the per-subtopic Practice slides in the F2 deck.",
+  "private": true,
+  "type": "module"
+}

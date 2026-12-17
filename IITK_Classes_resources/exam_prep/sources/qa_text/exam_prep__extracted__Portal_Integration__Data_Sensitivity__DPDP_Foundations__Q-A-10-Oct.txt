@@ -1,0 +1,312 @@
+                                Question                                                                     Answer
+
+                                                                                  public URL simply means the payment gateway has an internet-
+If the callback url is public, wont it be a security risk since anyone could
+                                                                                accessible address. It does not mean that anyone can access all its
+                          use that url to post data?
+                                                                                          data or execute payments without authorization.
+
+
+                                                                                 Yes, we can use Flask or FastAPI to implement a payment gateway
+ why flask is used here? can we use FASTAPi too? what is difference            integration. Both can expose public HTTP endpoints, receive payment
+                               here?                                             requests, and handle callbacks or webhooks. In terms of difference
+                                                                               Flask is lighweight web framework with minimal design and is flexible.
+
+
+                                                                                A callback URL can be publicly accessible, but the callback request
+     how will the authentication be handled for such callback urls?
+                                                                                       must be authenticated before the application trusts it.
+
+                                                                                merchant's application team maintains the webhook URL, while the
+who maintaines the webhook url? is that the application or the payment
+                                                                               payment gateway sends requests to it. for example if Croma is using
+                        gateway provider?
+                                                                                                  Razorpay Croma will maintain.
+
+                                                                                           The code changes for FastAPI is as follows:
+
+                                                                                                   from fastapi import FastAPI
+                                                                                              from pydantic import BaseModel, Field
+
+                                                                                                          app = FastAPI()
+
+                                                                                               class PaymentRequest(BaseModel):
+      can sir give same example with FASTApi instead of Flask?                                      amount: float = Field(gt=0)
+
+                                                                                                   @app.post("/create-payment")
+                                                                                      async def create_payment(payment: PaymentRequest):
+                                                                                            # Integrate with the payment provider here.
+                                                                                                               return {
+                                                                                             "message": "Payment request received",
+                                                                                                    "amount": payment.amount
+                                                                                                                  }
+Is it that flask does not support asynchronous flow by default like fast api,       We use a child thread when we want to execute another task
+              thats why we have to explicitly create a child thread?                      concurrently without blocking the main thread.
+
+ For a payment application we will around very large numbe of webhook            If you are the merchant you are maintaining the webhook books and
+requests being sent by third party , how our server will identify the correct        you will use code to authenticate the callback request from the
+      client and send response to the same that payment is done ?                        payment gateway. each merchant will implement this
+
+polling should be continous untill get a success? how come it is related to       Professor has explained the alternate architecture to continuously
+      refresh only once. Did not understand what Prof. is explaining.                     refreshing the payment status using public URL
+
+                                                                                   Yes payment gatewayin India has max time for OTP confirming
+                      atleast it should run on timer...
+                                                                                     payment status 10 minutes. UPI does not use these norms
+
+This uses Flask which was not at all covered in the syllabus so far.. This         Flask is similar to FastAPI - it is faster, lightweight. one can use
+               is not at all align with the entire program..                                                 FastAPI too
+
+                                                                                 Celery executes tasks written in Python; it cannot directly execute a
+using Celery - can we execute a job written in .net or any other lanugage         .NET, Java, or Node.js function as a native Celery task. However,
+                          other than python?                                     Celery can trigger jobs written in other languages through an API, a
+                                                                                                  message broker, or a subprocess.
+
+                                                                                A webhook is a way to deliver an event to an endpoint. Celery is a way
+Does celery + worker ara optional to callback URL method in async way?           to schedule and execute background tasks. You can use a webhook
+                                                                                     without Celery, or combine them when processing takes time.
+
+  "Celery can trigger jobs written in other languages through an API, a
+                   message broker, or a subprocess".                                  https://learn.microsoft.com/en-us/aspnet/core/web-api/
+Can you explain more on this? Any documenation or any web url please.?
+
+                                                                                           Celery has a popular dashboard called Flower.
+  is Celery provides any dashboard to understand the job status or the                                       To install -
+                              matrices?                                                                   pip install flower
+                                                                                                       celery -A tasks flower
+   Let me know if the understanding is correct , the webhook is being
+implimented in our backend server which will talk to third party . once the
+                                                                                 Yes your understanding is correct - remember that the payment
+ task is done the third party server will call our webhook and update the
+                                                                                gateway's webhook and the communication between your backend
+  data in our backend database /server . Now how this is being send to
+                                                                                            and the client are two separate channels.
+ mobile/web client the payment is done . We need to do polling , refresh
+        the page , web socket or ssE between client and server ??
+
+
+  is Celery provides any dashboard to understand the job status or the
+                                                                                            Yes it has a popular dashboard called Flower
+                 matrices? This will useful for an admin.
+
+when celery + worker executes the task then result stored on redis server        Yes, your understanding is correct—with one important distinction:
+is it polling way? because application still looks for result from redis time   checking Redis repeatedly is polling, but Celery does not necessarily
+                                 to time                                                 poll Redis repeatedly to retrieve every task result.
+
+ can't find project under the resources, can you please share so we can
+                                                                                          Kindly check the colab notebook link shared pls
+                            continue hands-on?
+
+                                                                                Yes. this is correct. Remember the callback should normally be
+ Celery + redis for queing the FASTApi task request and using callback
+                                                                           triggered by the worker or your backend when the task finishes—not by
+URL to get result from redis server-->this combination, can it work to run
+                                                                                  Redis itself. Redis stores messages or results; it does not
+                  application completely in asynch way?
+                                                                                 automatically call your callback URL when a result appears.
+
+
+calling an API from the worker will defeat the purpose right. ? We can not
+                                                                                 There are two different meanings of “calling an API” and “calling a
+design a heavy weight task as an api. Celery documenation also says that
+                                                                                  task” in this discussion. The Celery documentation you quoted is
+the "Applying an object supporting the calling API (e.g., add(2, 2)) means
+                                                                                 describing the second one. the documentation is warning you that
+ that the task will not be executed by a worker, but in the current process
+                                                                                 calling a task as an ordinary Python function does not distribute its
+ instead (a message won’t be sent)." Still not sure how to call a .Net jobs
+                                                                                                         execution to a worker.
+                                using Celery.
+
+
+                                                                                  tiktoken is a fast tokenizer library used to count and split text into
+                                                                                tokens, particularly for OpenAI models. It helps developers estimate
+                     what is the use case Tiktoken ?
+                                                                                   LLM input and output costs, manage context-window limits, and
+                                                                                                    prepare text for model requests.
+                                                                                     A Python SDK and an optional self-hosted gateway that provides a
+                                                                                        unified interface to multiple LLM providers, with routing, retries,
+                   is lite llm similar to "ai" sdk in nextjs?
+                                                                                    fallbacks, usage tracking and cost controls. This is different from "ai"
+                                                                                                                   sdk in nextjs.
+
+ If we call API, API does the heavy lifting job that I do not want... Let say
+                                                                                        Yes. two oprions - Option A: Queue directly to a .NET worker
+this job take hours foe execution... Will time out if it is an api.. in this how
+                                                                                                 Option B: Celery orchestrates the .NET job
+                        do we solve the probelm?
+
+                                                                                    Tiktoken does not produce the same token count for every model
+For titktoken, the no of tokens it calculates based on the input provided
+                                                                                    provider. The count depends on the tokenizer used by the specific
+          will be the same as any model provider or it will vary?
+                                                                                    model, the input text, and sometimes how the request is formatted.
+
+                                                                                     completion() and streamText() refer to different APIs and ways of
+      Is completion() method is similar to streamText() in front end
+                                                                                                           receiving the result.
+
+                                                                                                      One job → multiple callback URLs
+                                                                                       A document-processing job finishes, and you need to notify three
+              what if we have to execute multiple callbacks ?                      different systems. Celery worker completes job->Callback A · Callback
+                                                                                    B · Callback C The worker or a notification service sends an event to
+                                                                                    each registered URL. Track delivery and retry failures independently.
+
+                                                                                   Yes, but it does more than audit log. Langfuse is an LLM observability
+              langfuse is kind of audit log for llm execution ?                     platform that helps you trace, monitor, debug and evaluate how an
+                                                                                                         LLM application behaves.
+                                                                                   Langfuse helps you observe and evaluate what your LLM application
+        What Is the difference between langfuse and langgraph?                         did. LangGraph helps you design and execute how your LLM
+                                                                                                             application works.
+
+                                                                                   Your application sends execution data to Langfuse through its SDKs or
+         How is data fetched and where is it stored in langfuse?                   APIs, and Langfuse stores and processes that data so you can inspect
+                                                                                    traces, costs, latency, errors and evaluation results in its dashboard
+
+   We have learned vercel api for ai model interactons. So how do we               The Vercel AI SDK supports telemetry instrumentation for model calls
+                 acheive observability in Vercel apis?                                                  and related operations.
+                                                                              observe decorator/wrapper: Best for instrumenting a function or
+                                                                          workflow as a trace or span, capturing execution, inputs/outputs where
+                                                                                               configured, timing, and errors.
+When to use "observe" decorator vs the callback for langfuse integration?
+                                                                              Callbacks: Best when a framework such as LangChain exposes
+                                                                           lifecycle events for LLM calls, tools, chains, or agents—or when you
+                                                                                                need custom event handling.
+
+                                                                                  Your data in Langfuse is generally non-volatile (persisted), not just
+              My data is volatile or non-volatile in langfuse?
+                                                                                                       temporary in-memory data.
+                                                                                   You use Langfuse \to understand, debug and improve your LLM
+                    then why Ihave to use LangFuse?
+                                                                                                                application.
+I mean is it only to fetch and display live data or it can be used to display     Langfuse can display both live (newly ingested) data and historical
+                            historical data also?                                            data. It is not limited to real-time monitoring.
+
+                                                                                     Langfuse stores its data in a database and related storage
+                       got it then where is it stored?                           systems—not just in RAM. The exact location depends on whether
+                                                                                           you're using Langfuse Cloud or self-hosting it.
+
+                                                                                     Langfuse stores its data in a database and related storage
+              got it then where data is stored in langfuse??                     systems—not just in RAM. The exact location depends on whether
+                                                                                           you're using Langfuse Cloud or self-hosting it.
+
+                                                                                Yes, you can use Langfuse alongside the Vercel AI SDK, but you don't
+           If I use Vercel AI SDK, should I also use Langfuse?                       necessarily need both. The decision depends on how much
+                                                                                               observability your application requires.
+
+                                                                                 You can integrate existing API microservices written in Java, .NET,
+ Can we use existing api microservices developed in other language and
+                                                                                  Python, Node.js or other languages with an observability platform
+framework to integrate langfuse with api key for observability over splunk
+                                                                                without rebuilding those services and you can design the architecture
+                     or newrelic with vendor lockin
+                                                                                                      to minimise vendor lock-in.
+
+                                                                                     One application, one or two providers -> Langfuse alone
+ what generally preferred in market ?--> litellm with langfuse or langfuse      Many applications and multiple LLM providers -> LiteLLM + Langfuse
+                             without litellm?                                    Central API keys, team budgets and provider routing-> LiteLLM +
+                                                                                                             Langfuse
+i think its kind of ELK stack.. database with dashboard for filtering reports Yes. Langfuse is conceptually similar to the ELK stack, but specialised
+                           to investigate and debug                                                  for LLM applications.
+
+                                                                             Yes — Langfuse integrates directly with Next.js, particularly when you
+             Can we integrate langfuse with nextjs as well?
+                                                                              use the Vercel AI SDK for chatbots, RAG applications or AI agents
+
+
+                                                                         I am hoping this is not a feedback as the program objectives have
+                                                                       been shared with you. you can check first introductory session on the
+                                                                      goals and expectation from the cource. now to answer your query - use
+                                                                          Vercel AI SDK alone when building an MVP, prototype or simple
+when to use what? Vercel AI SDK alone vs Vercel AI SDK + Langfuse? I chatbot; model calls are straightforward; basic application logs, errors
+  expect these kind of content from the team.. not the code snippet..                         and latency are sufficient.
+                                                                      -Vercel AI SDK + Langfuse when running production AI features where
+                                                                           teams must investigate incorrect answers, inspect tool calls and
+                                                                        retrieval steps, compare prompt versions, measure model costs, or
+                                                                                          evaluate answer quality over time.
+
+
+
+
+                                                                              OpenAI model -> Check the model's documented tokenizer or use
+                                                                                   tiktoken with the appropriate encoding/model mapping
+                                                                             Anthropic model -> Use provider documentation or actual API usage
+                                                                                     metadata; don't assume OpenAI's tokenizer applies.
+    how do we know the encoding that we use for model invocation?
+                                                                                Gemini model -> Use Google's token-counting facilities or the
+                                                                                                 response's usage metadata
+                                                                             Vercel AI SDK with multiple providers -> Identify the actual provider
+                                                                             and model ID, then use that provider's tokenizer or usage reporting.
+
+
+                                                                            Token count: How many tokens the text contains. This affects context-
+                                                                                            window usage and often API cost.
+                  what is mean by length of the token?
+                                                                                 Token length: How much text an individual token represents,
+                                                                                              measured in characters or bytes.
+                                                                          Is this a feedback or you want to know the meaning? The error “Credit
+                                                                          balance is too low” generally means the API provider account does not
+                   error says credit balance is too low
+                                                                          have enough available credit to process the model request. It is usually
+                                                                                a billing or quota issue, not a tokenisation or encoding error.
+
+
+
+
+                                                                                                         How to diagnose it
+                                                                             1. Identify the provider. Is the model being called through OpenAI,
+                                                                                     Anthropic, Gemini, or LiteLLM routing to one of these?
+                                                                          2. Check API billing and available credits. A ChatGPT subscription, for
+                                                                                      example, does not automatically provide API credits.
+                                                                             3. Check the project or API key. The key may belong to a different
+  We have been provided one key not sure which frontier model it is for                 project or organisation with separate billing limits.
+                                                                          4. If using LiteLLM: identify which upstream provider returned the error.
+                                                                             Your LiteLLM gateway may be working correctly while the provider
+                                                                                                 account has insufficient balance.
+                                                                               5. If using Vercel AI SDK: inspect the provider's underlying error
+                                                                           response and status code to distinguish insufficient credits from rate
+                                                                                                    limits or other quota errors.
+
+
+
+
+                                                                            you should not send sensitive prompts and documents to Langfuse by
+                                                                            default. Treat Langfuse as another system that may receive and store
+Is it safe to use PII sensitive domain applications with langfuse and do we    your data. Whether it is appropriate depends on your regulatory
+                need any gaurdrails before using the prompts                obligations, deployment model, contracts, and data-handling controls.
+                                                                            Langfuse documents data masking and security controls, but these do
+                                                                                       not automatically make an application compliant.
+
+
+ How these prompts from lanfuse are loaded into our python SDK file or    You can manage prompts dynamically in Langfuse without hardcoding
+ application. if we have to change prompts dynamically through langfuse    them in your Python application. The key feature is Langfuse Prompt
+                    without hardcoding it in python file ?                                            Management.
+                                                                                LangSmith supports tracing and debugging LangChain workflows,
+                is langsmith coverred in future sessions?                      dataset-based testing, and evaluation of RAG applications. Langfuse
+                                                                                   can support many similar observability and evaluation tasks.
+
+                                                                                retrieval, context engineering and evaluation are not primarily about
+Is this helpful majorly for system promps/instruction? How will this help in   managing system prompts. They are about giving the model the right
+  realtime chatbots where prompts are going to be dynamic (cannot be              information at the right time and measuring whether it responds
+                                 predicted)?                                   correctly. That is particularly useful for real-time chatbots, where user
+                                                                                                     questions are unpredictable.
+
+                                                                               To test long conversations against a single system prompt, you should
+                                                                                 evaluate multi-turn conversations as complete sequences, not just
+           How to test long conversations of a single prompt?                    individual questions. The challenge is whether the chatbot retains
+                                                                                    relevant context, follows instructions consistently, and avoids
+                                                                                              contradictions as the conversation grows.
+
+                                                                               The ground-truth answers are prepared by humans or subject-matter
+              are the ground truths manually added in csv?                      experts and can be stored in a CSV. But LLM-as-a-judge does not
+                                                                                                  always require ground truth.
+
+                                                                                 Linting identifies coding patterns that may indicate bugs or unsafe
+                                                                                 practices. so it alone does not sanction safety. Security scanners
+     Do we need to take care of linting rules as part of security scan
+                                                                                perform more specialised checks for vulnerabilities, dependencies,
+                                                                                                   secrets and application behaviour.
+
+phone number generated by Anonymizer can accidentally match a real,            Yes, Anonymization does not automatically guarantee that generated
+              active phone number.. is it possible ?                                                   data is fictitious.
+

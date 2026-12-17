@@ -1,0 +1,140 @@
+                        Question                                                                     Answer
+
+                                                              Not necessarily. While an LLM's context window allows it to consider information and
+                                                              instructions provided in the prompt (including guardrails that constrain its responses),
+                                                                                      this does not inherently constitute RAG.
+ The current editor based coding assistants (eg: copilot)
+                                                               RAG is a distinct mechanism in which the application retrieves relevant information
+also use RAG to feed relevant code to the LLM based on
+                                                               from an external knowledge source and supplies it to the LLM as additional context
+                       user query?
+                                                                                        before generating a response.
+
+                                                                An example is **Google NotebookLM**, which uses users' uploaded or selected
+                                                                    source materials to ground its responses and provide source citations.
+
+                                                              Retrieval is applicable across all application databases, including both relational and
+ Is this applicable only for documents? How will retrieval
+                                                                 NoSQL databases. To keep things simple, we are only explaining it using text
+  work if it is your entire application database instead of
+                                                              documents and the challenges they present. We will provide more information in the
+                          documents?
+                                                                                                   next session.
+Does building and integrating MCP servers and steering
+ files in shared repo with tools, resources and prompts,
+ connecting an LLM host to Git, Jira, Figma and a RAG             Yes, although you will need to work to integrate all elements in your final app
+docs store is covered in upcoming classes with agentic
+               ide like kiro, cursor, windsurf
+  AI will take of Licence part when we generate the code
+                                                                AI does not automatically take care of the licensing obligations when it generates
+from cursor or any AI tool or everything we need to check
+                                                                                                      code.
+               whether it is licence one or not ?
+                          Hey,
+how do we handle cases where the documents needs to           Yes, this is the crux of production grade RAG systems, the approach is to implement
+ be updated frequently? Is there a better way to handle           incremental ingestion, document versioning and automated synchronisation.
+          this apart from a redo of ingestion?
+                                                             Since you are considering an application that may be offered commercially, you
+                                                           should be particularly careful as the way you source, extract, transform and present
+                                                            that information matters. The copyright position depends partly on the source. For
+If we are using LLM to extract and presenting to end user example, suppose you retrieve information from a paid market research report, you
+       , we will not get copywrite issue for our app ?     can be held for copyright issues. These can also arise when you use summaries of
+                                                          underlying ideas and findings rather than reproductions of the original sentences and
+                                                         reproducing distinctive text, charts, tables or a substantial portion of a report can raise
+                                                                                            copyright concerns.
+How to fix this - ERROR: pip's dependency resolver does
+ not currently take into account all the packages that are
+  installed. This behaviour is the source of the following
+                                                                               Run in collab - it does not need library installation
+                   dependency conflicts.
+ gradio 6.31.0 requires pillow<13.0,>=8.0, but you have
+            pillow 13.0.0 which is incompatible.
+  ERROR: pip's dependency resolver does not currently
+take into account all the packages that are installed. This
+   behaviour is the source of the following dependency
+                                                                                 PIP is not required for collab - run it in collab
+                          conflicts.
+  gradio 6.31.0 requires pillow<13.0,>=8.0, but you have
+            pillow 13.0.0 which is incompatible.
+
+                                                                         print("header left in text:", sum(t.count(HEADER) for t in clean))
+                                                              print("dehyphenate demo:", repr(dehyphenate("processed with-\nin 7 working days")))
+            can you share written code here
+                                                                                 I will share the whole file after the lab session
+
+1)There could be sensitive information in the documents
+where we would have to avoid them at anycost.. what will
+      be the architectural level things that needed
+                                                                                                  live answered
+ 2) Before processing the documents are there ways to
+ make sure that files are not vulnerables and don't have
+            injected malicious code in them
+
+    for production level app, can we use docling with
+                                                                                    Yes that is a very sensible architecture
+           markdown and then to do chunking?
+
+                                                           step1- Identify tables using Docling's structural information and page provenance.
+                                                           step2-Detect potential table continuations across consecutive pages using column
+                                                             count, column alignment, bounding boxes, header similarity and table captions.
+ if tables spans across the pages, while chunking, how
+                                                            Step3-Reconstruct fragments belonging to the same logical table, while avoiding
+developer will come to know that? over large document,
+                                                          accidental merging of independent tables.Preserve the original column headers and
+perticular table spans across pages and for those tables
+                                                                      repeat them in every chunk generated from that logical table.
+              need to add reapeat headings
+                                                          Step4-Maintain page-level provenance so that every chunk can be traced back to its
+                                                         source pages.Flag low-confidence cases for review rather than automatically merging
+                                                                                                   them.
+                                                                  Is metadata is added for every chunk. It is standard to extract page number
+ is metadata added for every chunk (if it included page     information along with some other specifiers to exactly point at the source. Metadata
+     number information) or no? what is best way of            is attached to each chunk. Typically, page numbers and other key identifiers are
+                  implementation?                            extracted to pinpoint the exact source. It also dpends on the use case and type and
+                                                                                             structure of the data.
+
+ Is this meta data suuplied to LLM along with the top-k
+                                                                                                      yes
+results(vectors) fetched with respect to the user query?
+
+where do we store the metadata? in a seperate table in
+                                                                                      Storedin your model and indexed.
+  vector db or along with vectors in the same table?
+
+                                                              Metadata is stored and managed by your application. Selected metadata can be
+     also, is this meta data stored in vector db after
+                                                             passed to the embedding model as part of the text, used by the vector database for
+                   embedding the chunk?
+                                                                filtering, or passed to the LLM as retrieval context. It depends on its purpose.
+
+                                                              Metadata is stored and managed by your application. Selected metadata can be
+       which model? embedding model or LLM?                  passed to the embedding model as part of the text, used by the vector database for
+                                                                filtering, or passed to the LLM as retrieval context. It depends on its purpose.
+
+where do we store the metadata? in a seperate table in
+                                                              Metadata is stored and managed by your application. Selected metadata can be
+vector db or along with vectors in the same table? is it
+                                                             passed to the embedding model as part of the text, used by the vector database for
+    good idea to store metadata in vectordb with
+                                                                filtering, or passed to the LLM as retrieval context. It depends on its purpose.
+            embdeddings for each chunk?
+
+Can you please elaborate on this point: Metadata helps       Selected metadata can be passed to the embedding model as part of the text, used
+          us to filter first before searching. ?                by the vector database for filtering, or passed to the LLM as retrieval context.
+
+                                                             We will explain the RAG pipeline tools in the next session, which can do a lot tasks
+could you please suggest best python tools for chunking
+                                                            automatically like llamaIndex . But for this session we will explain the raw function for
+              with overlap feature etc....?
+                                                                                        different chunking strategies.
+                                                             We try to chunk text by trying a pragraph, then line, then sentence, then word inside
+                                                            the prescribed word or charecter range. In general the merge means combining small
+    what does "Merge" mean in recursive splitting?
+                                                                pieces of text together into a single chunk. And it also fails while chunking text
+                                                                             correctly like it chunks middle of the line or word etc.
+ in use case for Automotive SW Agent ---> specially for
+    AUTOSAR .pdf Specifications are of 1000 pages
+                                                                                   yes, is a very good starting architecture
+normally--> is it best choice to use docling + lammaindex
+                       + pgvector db?
+

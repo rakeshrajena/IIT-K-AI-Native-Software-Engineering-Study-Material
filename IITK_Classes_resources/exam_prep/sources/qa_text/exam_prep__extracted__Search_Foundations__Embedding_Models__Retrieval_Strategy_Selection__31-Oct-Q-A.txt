@@ -1,0 +1,365 @@
+                               Question                                                                   Answer
+
+ doesn't the current version of cursor do a very good job even for a
+                                                                                        Because retrieval is application-dependent
+            big repo without any extra setup for retrieval?
+
+                                                                               MCP is an interoperability protocol that standarises how AI
+                                                                            application connect to external capabilities. the course path is LLM
+              where does mcps fit in the course path ?
+                                                                              → RAG → Tool Calling → MCP → Agentic AI → Production AI
+                                                                                                         Systems
+                             What is PII ?                                           PII stands for Personally Identifiable Information
+                                                                              You can get it by searching it in google. For OPENAI api key,
+                       How to get the API key?                              search for it, and there you will get openAI website and from there
+                                                                                                 you can create an API key.
+
+ Should we need to use the API key shared in the mail last month?
+                                                                                            you can use the API key you have
+And can that be used throughout this course for hands on sessions?
+
+     cant we process the query using offline llm models also ?                                   Yes, for the search part.
+  are tf-idf and BM25 are search algorithms or standards like ISO,          They are search algorithms (scoring formulas), not standards like
+                              WCAG                                                                   ISO or WCAG.
+                      What does "ke" mean?                                                         Did you mean "K"?
+
+  Can RAG help in faster and accurate search in an React native
+ app? Our app has around 2k products listed and the search is still                                     Absolutely.
+                     bad. How odes it help?
+
+                                                                            K stands for the number of top-ranked documents (or results) that
+               What does "k" mean in "precision@k"?
+                                                                                   we consider when evaluating retrieval performance.
+
+I the retrieval metrics , which process or library that would take a call
+                                                                              the evaluation library does not decide what is right or wrong. It
+  of ranking the right vs not right in the results that are fetched? Will
+                                                                                needs relevance judgements (ground truth) supplied to it.
+                    user feedback loop is considered
+
+                                                                             anking is defined in the backend search engine, after retrieving
+                    Where do we define the rank?                             candidate products and before returning the results to the React
+                                                                                                        Native app.
+for these measures, the result depends on embeddings also, isnt it
+                                                                                                         absolutely
+                                 ?
+                                                                     The denominator is the number of queries (4), not the cutoff (5).
+             why is recall@5 3/4 should it not be 3/5?
+                                                                        The 5 in “@5” only says how many top results we look at
+
+     all 4 measures are for lexical search or semantic search ?                           final output is the same
+
+                                                                      “Correct chunk” is the answer key for each query. It is the chunk
+   What is the "Correct chunk" column? I didn't understand that      that a person has already marked as the right answer, so we can
+                                                                                    check whether our search finds it.
+
+                                                                      we could increase candidate retrieval from top 10 to top 30 and
+     How we will optimise the LLM based on Recall and MRR
+                                                                                      then rerank the 30 candidates.
+                                                                     You implement them by looping over your golden set, running the
+      how do we practicaly implement Recall@5 and 1/rank?             search for each query, finding where the correct chunk landed,
+                                                                                              and averaging.
+
+If there are thousands of documents in backend, and user query is You don’t define the ranks by hand. The search system computes
+dynamic, how will we define rank for these many documents? Also, a score for each chunk against the query, sorts by score, and the
+  the rank would be different for same document for different user  position in that sorted list is the rank. And yes, the rank of the
+                           queries right?                                       same chunk changes with every query.
+
+                                                                     Rank column represents the position of a retrieved document or
+                What is the "Rank" column about?                     product in the search results, ordered by the retrieval or ranking
+                                                                                                  system.
+
+   So we dont have to calculate the score and rank? The search
+                                                                      you must independently evaluate whether the returned results are
+engine will directly give us the score for each user input? How do we
+                                                                                             actually relevant.
+     know weather this search engine is giving accurate score?
+
+
+                                                                                              Retrieval failure
+                                                                                The correct document is not retrieved at all.
+will there be possiblity that the Ranks decided by these algos might                          Ranking failure
+  be not accurate, meaning user felt the response is not right but    The correct document is retrieved, but an irrelevant document is
+    model gave this result a high rank. Is this behaviour refers to                           ranked higher.
+                hallucinate or a wrong on algorithm?                                     Generation hallucination
+                                                                     The correct document is retrieved and supplied to the LLM, but the
+                                                                     LLM generates information that is not supported by the document.
+What Does MRR meant to be. Is this the probabality of LLM to pick       No. It measures how highly the retrieval system ranks the first
+                       the chunks?                                                          relevant document.
+
+                                                                      Recall@5 measures the proportion of all relevant documents that
+               How is recall@5 column calculated?
+                                                                      the search engine successfully retrieves within its first five results.
+
+ In this example we're assuming each query has a single relevant
+chunk. If there are multiple ones then each query will have a value
+                                                                                               absolutely correct
+    of Recall@5 as a fraction too right and not just 0 or 1? Is my
+                      understanding correct?
+
+                                                                       Chunking is performed by the document preprocessing pipeline
+                   Thanks for the explanation.
+                                                                       before documents are converted into embeddings and stored in
+                  Now who does this chunking?
+                                                                                           the vector database.
+
+   Based on user query, top k relevant chunks are provided as           yes,retrieval picks the top few chunks for the query, and those
+      context/input to LLM. Is this understanding correct?                           chunks are what the LLM gets to see.
+
+                                                                       Stopout words: removes very common words like “are” and “in
+   why stopout words and stem used for and what is the actual          Stem: cuts a word down to a base form, so “refunds” becomes
+                     relevance in Step 1 ?                             “refund”, “processed” becomes “process”, and “days” becomes
+                                                                                                  “day”
+
+                       Fullform of TFIDF?                                TF-IDF = Term Frequency × Inverse Document Frequency.
+
+Fascinating deep dive into search algorithms… Really appreciate
+                                                                               will share your feedback with faculty - thank you
+    how clearly you are breaking down these mechanisms.
+                                                                        in your example 3 chunks X 100 tokens - better context
+   When retrieving documents for an LLM, how do we decide the      presevation. in 10 chunks X 30 tokens - higher retrieval granuality.
+  optimal chunk size and top-K value? For example, is it better to    Neither is universally better. For most document-based RAG
+  retrieve 3 chunks of 100 tokens each or 10 chunks of 30 tokens      applications we start with moderately sized, coherent chunks
+ each, assuming the same total context size? What factors should    rather than extremely small chunks. the retrieval budget is partly
+guide this decision, and how can we determine the optimal values?    dependent on the LLM's available context window, but it is not
+  Also how many token should the RAG retrive is it dependent on       determined by context window size alone. the RAG retrieval
+                        current context szie ?                          budget is the portion we deliberately allocate to retrieved
+                                                                                                information.
+
+
+                                                                        OpenAI, Google and Anthropic do not solve this by manually
+   for bm25 large data set/ fax / ground truth is require. How do
+                                                                       creating a BM25 ground-truth dataset for every possible user
+ OpenAI, Google,ANthropic etc providers manage bm25 pipeline
+                                                                     query. They use large-scale search, retrieval and ranking systems,
+since anything can be asked from their instead of domain specific
+                                                                        supported by automated evaluation, behavioural signals and
+               question which are limited in scope
+                                                                                           human assessment.
+
+                                                                        OpenAI, Google and Anthropic do not solve this by manually
+  for bm25 large data set/ fact / ground truth is require. How do
+                                                                       creating a BM25 ground-truth dataset for every possible user
+ OpenAI, Google,ANthropic etc providers manage bm25 pipeline
+                                                                     query. They use large-scale search, retrieval and ranking systems,
+since anything can be asked from their instead of domain specific
+                                                                        supported by automated evaluation, behavioural signals and
+               question which are limited in scope
+                                                                                           human assessment.
+
+
+                          Great session!
+my query is that these search algorithms are being already applied
+ by the llms like Claude or openai - or these are specific to RAG        some search capabilities are already provided by the LLM
+                         setup for pipeline                             platforms, while others need to be explicitly implemented by
+                                                                                                 developers
+    we currently use the .md files providing the agents with file
+           information like source identify information
+                                                                         Offline phase conprises of Document ingestion and indexing:
+     In this practical session we had, where is the offline phase        Source documents (PDF, DOCX, TXT, etc.), Extract text and
+                     applicable? (Ingest and Index)                     metadata, Clean and preprocess, Chunk documents, Generate
+                                                                        embeddings are then Stored in vector database / search index
+
+
+
+  1) BM25 --> Library --> Gives scores for words (asked by user in             Point 1 & 2 are mostly correct, but for point 3,
+                         query) in document                         Finding the top 5 is simply taking the first 5 items from the sorted
+2) Based on scores ---> Ranks are given to documents for perticular list. The slides define top-k as the k best results we return. In Lab
+                           word or query                                      1 the code takes only the best one with argmax.
+ 3) Based on Ranks of docuemnts --> top 5 documents are find out     Recall@5 and MRR are measuring tools. They check how good
+   by Recall@5 or MRR methods........ does this understanding is     the search is, using a golden set where people have marked the
+                              correct?                                   correct chunks. They run later, not while answering a user.
+
+
+                                                                       An embedding is a list of numbers that represents the meaning of
+ are these numbers the token matrix calculation related numbers..                                a piece of text.
+                                                                            Example: “refund my money” → [0.12, -0.48, 0.91, ...].
+
+                                                                           Yes, your understanding is correct. In a conventional RAG
+                                                                           architecture, embeddings are generated during the offline
+                                                                          ingestion phase and stored for reuse. The LLM application
+   who is doing embedding generation ? does it depend on llm              generally uses those precomputed embeddings rather than
+application ? llm application should be just using already generated      generating document embeddings every time a user asks a
+                            embeddings ?                                                          question.
+
+                                                                       However, there is one important distinction: the embedding model
+                                                                           is usually a separate model from the generative LLM.
+
+            is the Embedding models differ from LLM?                                                  yes
+                                                                            Generating embeddings: your application’s data
+                                                                  The input is your corpus, cut into chunks (e.g. FAQs, policy PDFs,
+                                                                    past tickets), plus the user’s query at search time.Each chunk
+what is the input for embedding generation -> a whole language Or
+                                                                  goes in as text and comes out as one vector. The slides’ example
+          a specific corpus Or application specific data ?
+                                                                    is about 50,000 chunks from the portal’s knowledge base.The
+                                                                  input is not “a whole language”. You never feed in the entire Hindi
+                                                                                      language, just your own text.
+
+In a realistic prod level setup, what is the process of training such
+                    models before taking it to live,                     1/ user feedback is generally collected after an initial version is
+              1) Through User feedback improvement..                    deployed. It is then used to prepare improved model versions for
+2) Are there any libraries or frameworks that helps exclusively for                       subsequent deployment. 2/ yes
+                            training models
+
+                                                                        Yes, for the embedding step. At query time the app only embeds
+ but for a user query (app only knows), app pnly need to generate        the new query. The document embeddings were already made
+                        embedding, isnt it ?                            offline and stored. Embedding is just the first part of what the app
+                                                                                             does per query, though
+
+                                                                          Normalising a vector means scaling it so its length becomes
+            what is the meaning of normalize vectors?
+                                                                             exactly 1, without changing the direction it points in.
+
+                                                                         Divide every number in the vector by the vector’s length. That is
+                        how do we scale it?
+                                                                                               the whole method
+
+                                                                        These are the embedding models named in the slides, grouped by
+                                                                                             who provides them.
+                                                                                                   OpenAI:
+                                                                          text-embedding-3-small: 1536 default dims, 8,191 max input
+             can you name few embedding models?                           text-embedding-3-large: 3072 default dims, 8,191 max input
+
+                                                                                     Sentence Transformers (open models)
+                                                                          all-MiniLM-L6-v2: 384 dims, 256 max input, English, very fast
+                                                                                                 (used in Lab 2)
+ ideally i do not want to do this manually. is there a tool available to
+                                                                                           yes there are tools like AutoRag
+         help us fine tune the embedding and the model par?
+
+                                                                           In this curse we will teach you this manually. the similar process
+AutoRag - is this tool covered in this session or later in the course?
+                                                                                               will be used in these tools.
+                                                                               Yes, there are several distinct chunking strategies used in
+                  Is there any chunking strategies?
+                                                                                        Retrieval-Augmented Generation (RAG)
+
+  chunking is prerequite for embedding ? any indication or there is        Yes,chunking comes before embedding, because the embedding
+    some correlation on how to chunk from embedding tools ?                                   step works on chunks.
+
+                                                                         Significance: once vectors are normalised to length 1, cosine
+                                                                         similarity, dot product and Euclidean (L2) distance all give the
+What is the significance of normalizing vector? Is there any scenario                              same ranking.
+               where we should not normalize vector?                   dot product equals cosine when vectors are normalised, and it is
+                                                                      the fastest of the three. Cosine has to divide by the lengths |A| and
+                                                                                 |B|, but with length 1 those divisions disappear.
+
+                                                                           There are many embedding models available there, According to
+ which model shall we used for embdeddings if we have GPU with
+                                                                            your CPU core,GPU VRAM capacity, you can choose the best
+                VRAM 24GB on local machine ?
+                                                                                                    models.
+
+                                                                   We should select the embedding model and generative LLM
+Could you please suggest model based on HW specifications, which
+                                                                 based on your available hardware, rather than simply choosing the
+                     could give better results
+                                                                                    highest-performing model.
+
+                                                                            Yes, they are two separate models, and that is fine. They don’t
+Here for embedding, you mentioned to use local model and for LLM
+                                                                             need to run on the same platform. Your application sits in the
+SDK we use model with API key interface. Then how it works there
+                                                                            middle and connects them, and what passes between the two
+                 are 2 seperate platforms here
+                                                                                            steps is plain text, not vectors.
+
+                                                                           First, a score gap is not an accuracy gap. The slides say scores
+how to handle the scenario, where 2 documents have similar/close              are model-specific and that BM25 and cosine scores aren’t
+score but the 1st rank once is significantly more accurate than the         comparable. So two close scores don’t mean the chunks are
+                            2nd one?                                        equally good. The system may simply not be able to tell them
+                                                                                                         apart.
+
+                                                                           hosting a vector DB is about memory (RAM), storage and tuning.
+for hosting the vectorDB, do we need GPU? what is recommended?
+                                                                             GPUs appear only for the embedding and reranker models
+                                                                    Vector embeddings help with with semantic understanding and
+for large code base application - I read that we need Dependancy
+                                                                    dependency graph help with striuctural understanding.Lexical
+ Graph along with Vector embeddings (semantic search) .. is that
+                                                                   search helps it find exact symbols and identifiers. A strong large-
+                              true ?
+                                                                            codebase assistant combines all three rather
+
+
+                                                                   Yes but Embedding are done by some embedding model not LLM.
+  so basically, first we need to convert the entire corpus into
+                                                                     And, you dont embed the whole whole corpus all at once, first
+embedding using some llm and then store that embedding in the
+                                                                                                chunk it.
+                           vector DB?
+                                                                        then Store the text with the vector, and build the index
+    Hi , I’m building an announcement-gathering agent with this
+                              structure:
+
+                             ```text
+                            .github/
+                          ├── agents/
+                   │ ├── coordinator.agent.md
+                │ ├── source-a-collector.agent.md
+                │ ├── source-b-collector.agent.md
+                │ └── source-c-collector.agent.md
+                         ├── prompts/
+                      │ └── run.prompt.md
+                           └── skills/                                   we can use embeddings after the source collectors fetch official
+                   └── announcement-retrieval/                          announcements. This enables semantic discovery across different
+                         ├── SKILL.md                                    sources, connects announcements using different terminology,
+                        └── references/                                          and retrieves historically relevant information.
+                        ├── source-a.md
+                        ├── source-b.md                                 However, embeddings complement rather than replace live source
+                        └── source-c.md                                 searches, keyword search and structured metadata filters. Dates,
+                               ```                                         deadlines and official evidence links should be retained as
+                                                                                                structured fields.
+Each collector searches official sources for relevant announcements
+  and captures the changes, implementation dates, and evidence
+                                 links.
+
+  **How would embeddings improve the searches these collectors
+    perform?** Would we first fetch and index the announcement
+content, then search it semantically? Could this help connect related
+announcements across sources and retrieve older announcements
+                     with upcoming deadlines?
+
+I’d appreciate a small example showing where embeddings would fit
+         into this workflow and how to evaluate their benefit.
+
+Can we have the updated Py notebook and also the transcrip for the
+   last class, currently only has the recording would be helpful if                 You can get all of these after the session.
+                  transcript also uploaded !! thanks
+                                                                      A higher-dimensional vector provides more coordinates in which
+what is the advantage if uses higher dimesion? or how do we select            the model can encode patterns and distinctions
+                      the correct dimension?                            There is no universal correct dimension. You should select it
+                                                                                         based on your application
+
+
+
+
+                                                                      I mean that the required embedding dimension depends on what
+                                                                     you are trying to achieve with your text embedding model.Different
+                                                                       applications have different requirements for understanding text.
+                                                                     Some need to identify simple user intentions, while others need to
+                                                                           distinguish between highly similar technical documents.
+                                                                                                As an example,
+                                                                     FAQ Search / Intent Classification: Suppose you are developing a
+                                                                     customer-support chatbot that handles queries such as password
+   what do you meant by "select based on your application"? pls         reset, phone number updates, and refund requests. Since the
+              elaborate more with some examples..                     system mainly needs to identify straightforward user intentions, a
+                                                                        smaller embedding dimension, such as 384, may be sufficient.
+
+                                                                        2. Research Paper Retrieval: Suppose you are developing a
+                                                                      search engine for research papers related to AI,ML,Gen AI. The
+                                                                     system needs to understand technical terminology and distinguish
+                                                                       between closely related research topics. A higher-dimensional
+                                                                       embedding, such as 768 or 1536, may be worth experimenting
+                                                                                                   with
+
+
+
+
+                                                                      It depends on your architecture. If you are using MCP, the LLM
+                                                                     can make tool calls through the MCP server. Otherwise, you can
+     Do we need to make call sitting at our server or at MCP
+                                                                     directly make API calls from your application server. The choice
+                                                                              depends on how you have designed the system.
+

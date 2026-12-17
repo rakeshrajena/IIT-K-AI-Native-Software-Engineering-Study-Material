@@ -1,0 +1,9 @@
+{
+  "name": "f2-challenge-part2-async-and-node",
+  "version": "1.0.0",
+  "description": "Solution for the Part 2 challenge: Promises, async/await, Promise.all and an npm script.",
+  "type": "module",
+  "scripts": {
+    "products": "node products.js"
+  }
+}

@@ -1,0 +1,153 @@
+                                   Question                                                                        Answer
+                                                                                     Yes. LlamaIndex and LangChain are competing, but overlapping,
+                      Is Lamaindex similar to Langchain?                                frameworks for building LLM applications, particularly RAG
+                                                                                                (Retrieval-Augmented Generation) systems.
+                                                                                     Docling excels at layout-aware document extraction and structural
+                                                                                      parsing, whereas LlamaIndex and LangChain are orchestration
+Lammaindex and docling which one is good both does chunking right ? ansl also              frameworks for indexing, retrieval, and LLM pipelines.
+   langchain? which of 3 is good to use can provide maximum functionality             For maximum functionality, pair Docling for accurate parsing and
+                                                                                    chunking with LlamaIndex (or LangChain) to handle the downstream
+                                                                                                     retrieval and generation plumbing.
+  Does "clean_pages" mean the part where we handled header footer, tables
+                                                                                                                     Yes
+                across multiple pages, scanned pages etc?
+                                                                                   Yes, LlamaIndex includes a built-in, in-memory SimpleVectorStore that is
+                    Llamaindex has any vector store inbuilt?                        used by default when you create a VectorStoreIndex without specifying
+                                                                                                                an external database.
+                                                                                       For production, Pinecone is ideal for no-ops cloud scaling, whereas
+                                                                                         pgvector is best when you already run PostgreSQL and want SQL
+pgvector, pinecone and chromadb which one is good for production applications,
+                                                                                      filtering without managing a separate database, Chroma is mainly for
+       as if application is already using postgresql, can we use pgvector with
+                                                                                    prototypes or single-node apps. Yes, you can integrate pgvector directly
+                                      lammaindex?
+                                                                                                     with LlamaIndex using PGVectorStore from
+                                                                                                         llama-index-vector-stores-postgres
+                                                                                                        We will see this in the lab practically.
+                                                                                    But on a high level yes, if you pass the exact same cleaned chunks and
+  Is the level of accuracy same for framework as compared to "No framework"?
+                                                                                     embeddings, a framework produces the exact same retrieval accuracy
+                                                                                                 because it only replaces the surrounding plumbing.
+                                                                                     If you are talking about the embedding model there is no better option
+I’m running a custom multi-model AI agent on a $6 DO VPS (1 GB RAM) where I than this as the embed vector size differes for each model, and based on
+   currently re-embed my documents for every new model, so I want to know if                                        that it retrives.
+   there's a better way to handle this—along with how much RAM a lightweight       1GB ram is too tight to run standard PyTorch+ sentence-transformer as it
+  embedding engine takes, how open-source accuracy compares to commercial                                      consimes a lot of RAM.
+                  embedders, and any golden rules I should follow?                   Throughout the session we discuss about the golden rules you should
+                                                                                                                        follow.
+                                                                                   Yes — you can implement a hot/warm/cold tiering strategy for your vector
+is there an option to archive low retrieved vectors in order to save space/ enable
+                                                                                       store, based on retrieval frequency and recency, rather than treating
+                      faster retrieval of frweuqntly asked vectors
+                                                                                                                every vector equally.
+                                                                                    Yes — chunking through a framework such as LlamaIndex can be more
+                                                                                      sophisticated than the basic no-framework chunking we implemented,
+ Will chunking be more accurate using framework since in No Framework for          particularly if our earlier implementation simply split text by token count or
+chunking we did not store all the relationships, hierarchy which node contains?        character count. But the framework itself doesn't automatically make
+                                                                                   chunking more accurate. The difference is in the structures and metadata
+                                                                                                                     we preserve.
+                                                                                   Yes. In LlamaIndex, a Node ID is generally auto-generated by default, but
+                      is this Id - Node id, auto-generated?
+                                                                                                          you can also assign your own ID.
+                                                                                       The metadata isn't independently rediscovered for every chunk. It is
+   when we say document to text node---> document means chunk data (not
+                                                                                      inherited from the parent Document during node creation, unless you
+    directly data from .pdf file e.g.), how metadata is mapped to text node?
+                                                                                                                 change or augment it.
+                                                                                     A Document holds the loaded file text plus file-level metadata, which is
+                                                                                           then split into smaller chunks wrapped as TextNode objects.
+   when we say document to text node---> document means chunk data (not            Each TextNode inherits that metadata dictionary along with chunk-specific
+    directly data from .pdf file e.g.), how metadata is mapped to text node?                   fields (like section, page, or breadcrumb), and uses
+                                                                                    excluded_embed_metadata_keys and excluded_llm_metadata_keys to
+                                                                                    control which metadata keys are seen by the embedder versus the LLM.
+                                                                                   Yes, LlamaIndex allows you to tune chunking via node parser parameters
+          can chubking be tuned via some parameter in Llamaindex ?                 (like chunk_size and chunk_overlap on SentenceSplitter) or by swapping
+                                                                                         in specialized parsers such as semantic or hierarchical splitters.
+    which store would be tiering strategy (hot/warm/cold) apply for? Vector,
+                                                                                           Hot/warm/cold tiering primarily applies to the vector store
+                              document or index?
+                                                                                   Yes, LlamaIndex automatically formats the remaining metadata keys and
+   The LLM sees - is it getting derived from the metadata? automatically by               prepends them to the node's text when building the prompt
+             LlamaIndex or the developer have to code for it?                         (MetadataMode.LLM), so the LLM sees them without you manually
+                                                                                                               concatenating strings.
+                                                                                   No, by default index.as_retriever() performs pure dense vector similarity
+                      is the retriver does a hybrid search?
+                                                                                                                        search
+                                                                                     Yes, if you pass a Document object (whether created by Docling or a
+A Document that holds the loaded file text plus file-level metadata (means laets    default reader) into a LlamaIndex node parser (like SentenceSplitter) or
+    say get through docling), will be convrted into chunks by lammaindex?          directly into VectorStoreIndex.from_documents(), LlamaIndex will split it
+                                                                                                          into smaller TextNode chunks.
+                                                                                    Yes, configuring index.as_retriever(similarity_top_k=k) only creates and
+   while retrieving shouldn't we pass the user query as well , based on that it
+                                                                                     configures the retriever object you actually pass the user query when
+                         should return the top-k results?
+                                                                                                          calling retriever.retrieve(query)
+can we use hybrid search in lammaindex --keyword search and semantic search
+                                                                             Yes, LlamaIndex supports both end-to-end hybrid retrieval with reranking
+ and then to use reranker all in lammaindex can it be done? does lamma index
+                                                                                                and built-in retrieval evaluation
+        provides evalution technique-score also MRR with golden set ?
+                                                                                  Yes, a VectorStoreIndex (and its underlying vector store) handles updates
+                                                                                      by upserting nodes with matching id_ values—replacing the existing
+                                                                                       vector, text, and metadata rather than creating duplicates. For full
+              can VectorStore() handles the vector update as well?
+                                                                                     document revisions, you can also call index.delete_ref_doc(doc_id) to
+                                                                                  remove all old nodes tied to that document's SOURCE relationship before
+                                                                                                            inserting the updated nodes.
+                   where is the query passed here in retriever?                                   In Lab 1 Query is passed at last to the retriever
+                                                                                       LlamaIndex's PGVectorStore automatically creates a default table
+                                                                                    (data_<table_name>) with fixed columns (id, text, metadata_, node_id,
+                                                                                   and embedding) rather than accepting an arbitrary custom SQLAlchemy
+ VectorStore doies everything like schema and tables for pgvector can we add
+                                                                                     schema directly in its constructor. However, you can store any custom
+ our coulmns or custome keys i.e. customised schema table and can it passed
+                                                                                   keys inside the metadata_ JSONB column or pass perform_setup=False
+                through VectorStore (for pgvector configuration)?
+                                                                                        to connect PGVectorStore to a pre-existing PostgreSQL table or
+                                                                                           view—such as one with extra custom columns, triggers, or
+                                                                                   partitioning—as long as it preserves those five expected column names.
+                                                                                      To stay current on RAG, context engineering, AI agents, and prompt
+where to research for new trends and new practices for this field or other fields
+                                                                                    optimization, follow daily research aggregators like Hugging Face Daily
+   which we studies and will study such as agents, new prompt engineering
+                                                                                                                  Papers and arXiv.
+                                    practises
+                                                                                                             Professor use HackerNews
+while decalring kb , we would need to specify which index u want to use, right ?                                         Yes
+What would the issue we may face removing and inserting complete during 2nd         A full delete-and-reinsert (replace) approach can work, but it has some
+                        time ingest instead of upsert it ?                                            important risks compared with UPSERT.
+What would the issue we may face removing and inserting complete during 2nd             some issues you may face - Data-loss window, partial ingestion,
+                        time ingest instead of upsert it ?                               downstrem dependency, performance & resource consumption
+  Does this mean that Port is just an interface which declares all the functions
+      which is used by our business logic and the adapters are the actual                                            Yes, exactly.
+                       implementations of the interface?
+                                                                                   Yes — chunking through a framework such as LlamaIndex can be more
+                                                                                     sophisticated than the basic no-framework chunking we implemented,
+ Here we are directly passing "chunks" to the knowledge base, but what if the     particularly if our earlier implementation simply split text by token count or
+          chunks also need to be created using a certain framework?                   character count. But the framework itself doesn't automatically make
+                                                                                  chunking more accurate. The difference is in the structures and metadata
+                                                                                                                    we preserve.
+                                                                                    You can run the framework's chunking step (such as LlamaIndex's
+                                                                                  SentenceSplitter or another node parser) beforehand in an ingestion
+                                                                               pipeline and convert its resulting nodes into your own plain Chunk objects
+ Here we are directly passing "chunks" to the knowledge base, but what if the
+                                                                                                      before calling kb.ingest(chunks).
+          chunks also need to be created using a certain framework?
+                                                                                        This keeps chunk creation decoupled from storage so your
+                                                                                  KnowledgeBase port still accepts only your domain Chunk type rather
+                                                                                                    than framework-specific node types.
+                                                                                   No, you are not stuck with one framework—you can swap chunking
+But then here, we will be stuck with one framework only right? We wont be able
+                                                                                   frameworks just as easily by defining a separate Chunker port (e.g.,
+           to swap frameworks for chunk creation using this design?
+                                                                                      chunk(doc) -> list[Chunk]) alongside your KnowledgeBase port.
+                                                                               When a vector database file exceeds RAM, it avoids scanning everything
+                                                                               by using Approximate Nearest Neighbor (ANN) indexes (like HNSW, IVF,
+                                                                               or DiskANN) to skip most vectors and quantization (int8, PQ, or binary) to
+                                                                                   keep compressed vectors in memory. It then uses memory-mapping
+           how the search is handled when vector DB (file) is huge?             (mmap) to page active index sections from disk on demand and fetches
+                                                                                 full-precision vectors from SSD only to re-rank the final top candidates.
+                                                                                 Even in some cases practically faced the chorma persistent client may
+                                                                                                       get corrupted after some uses.
+                                                                                                   This was a very interesting question.
+

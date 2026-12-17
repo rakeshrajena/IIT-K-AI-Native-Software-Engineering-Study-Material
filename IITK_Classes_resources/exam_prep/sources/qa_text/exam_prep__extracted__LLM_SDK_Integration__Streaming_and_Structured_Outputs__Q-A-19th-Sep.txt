@@ -1,0 +1,239 @@
+                                Question                                                                          Answer
+  Where can we find all the possible attributes for an .env file, is there    you can provide any. no boundation on this. Whatever you define, you can
+                          any documentation?                                                               read in your project
+ how then we share the contents of this file with other team members?
+                                                                                                              live answered
+                  The settings which is not sensitive.
+The API Key provided in email is having any expiry period or we can use You can get your api key. api key key be revoked, rotate, expired etc. if you are
+                      it whenever for our practice?                                                  able to use it for for, it is okay
+                                                                            Groq runs models very fast so you don’t wait on slow inference. OpenRouter is
+ What does Groq and OpenRouter provide? What problem doe it solve?                one API/key to many models/providers, so you don’t wire up OpenAI,
+                                                                                                      Anthropic, etc. one by one.
+how then we share the contents of .env file with other team members?
+                                                                             It is given as .env.example file which will be converted to .env file during the
+The settings which is not sensitive. If answered Live, I guess I missed it,
+                                                                                                                  session
+                    what is the way please mention
+
+ Python doesnt do the pooling internally for creating HTTP connection        Python itself does not pool. One-off requests.get() (or similar) opens a new
+ for HTTP calls? That means, for other external API calls (not related to    connection each time — LLM or any other API. Keep a Session / httpx.Client
+LLM), everytime for each new request, new connection will be created?                       (or the SDK client) and connections are reused.
+
+                                                                             Yes. Groq and OpenRouter both speak the OpenAI API, so reuse the OpenAI
+can we also integrate grok here so that we can use models by multiple          SDK with another base URL and key. OpenRouter is the one that actually
+     providers with the same sdk instead of provider based sdk?              routes many providers through that single SDK; Groq is one fast provider on
+                                                                                                         the same shape.
+
+                                                                               The SDK only talks to a model. Image APIs (OpenAI, some OpenRouter
+  Can we use SDK to generate image or code files or any other docs?         models) return a picture; for code or docs the model returns text and you write
+                                                                                         it to a file. Groq is chat/text, not image generation.
+
+ can we highlight a bit on the temperature and it's result variance and
+                                                                                                            will be in demos
+          how we can achieve our goals based on our needs
+
+                                                                              The SDK does not ground by itself. add RAG/tools so the model must use
+              How can we ground LLM response with sdk?                      retrieved data. Structured output only shapes the reply; it does not prove the
+                                                                                                                facts.
+  As compared to 'ai' SDK library for all models request and response
+                                                                          Not built into the official Python SDKs. Use OpenRouter or LiteLLM (OpenAI-
+format through useChat() and streamText() is same but here in pyhton
+                                                                           shaped calls for many models), or a small seam like KaryaSetu’s provider
+ case, these chat formats are different as per model providers, do we
+                                                                                      Protocol — Vercel ai is that unified layer on the JS side.
+           have unique API format for all model providers?
+
+                                                                          Yes if you block the event loop: an async FastAPI route that calls a sync SDK
+ Is python also similar to nodejs, where a long running synchronous
+                                                                           stalls other async work, like Node. FastAPI def routes run in a thread pool
+         code will block other independent http calls as well?
+                                                                                    (KaryaSetu does this), so other requests can still proceed.
+
+                                                                         Yes, with def routes: the server still accepts new calls while one request waits
+       so fastapi will still continue taking other requests then?         on the model. If the thread pool is full (many slow LLM calls), extra requests
+                                                                                                  wait in line until a thread is free
+  How do I set up approval gates between different stages of a single      Treat each stage as its own step with a saved status. Do not call the next
+task, such as moving from document review to analysis, and finally to     LLM/SDK step until a human (or an approve API) flips that status — the SDK
+                          asset generation?                                                             has no built-in gates.
+
+ Is FastAPI single-threaded like Node.js? How can we leverage multi-     One uvicorn process is one event loop, like Node. For many cores, run several
+      core processors using a process manager similar to PM2?            processes: uvicorn --workers N or Gunicorn with Uvicorn workers (PM2-style).
+
+   Where does this "async" code gets executed in python? Is it on a
+                                                                           Async runs on the event-loop thread (usually the main thread), not a extra
+  separate thread (not in a thread pool). Is the thread in thread pool
+                                                                         thread. After await, that same loop thread continues — the thread pool is only
+   responsible only for executing synchronous code(code after the
+                                                                                    for FastAPI def routes or work you offload with to_thread.
+                         promise is resolved)?
+                                                                                         API keys have been shared with the learners :
+                      How do we get the API key                            Email Sub Line : “API Key & Access Instructions for Upcoming Hands-on
+                                                                                                             Activity”
+                                                                          Check the prefix: sk-ant- is Anthropic; sk- (no ant) is usually OpenAI; gsk_ is
+             the provided api key is it open ai or anthropic
+                                                                                                              Groq.
+                   Nupur Dichwalkar (You) 10:27?PM
+in the code that was shown just before this slide next to .env was extra=
+                     some vlue . what was that for?
+                                                                                 all variables declared can be used within project. There are no particular env
+                       Gaurav Gupta_TA 10:33?PM                                      variables you can declare. whatever in declared will be shown in demo.
+                     plaese trype complete question
+
+              What else are you expecting in the question?
+
+                  can we use local llama model as well?                            Yes. Run it with Ollama (or similar) and point the OpenAI SDK at localhost
+
+                                                                                 No. Leave .env.example as mock so it runs with no key. Copy it to .env and set
+ the LLM_PROVIDER should be assigned with openai in .env.example?
+                                                                                     LLM_PROVIDER=openai only when you uncomment a real OpenAI key
+
+                                                                                         Yes if the OpenAI client uses Groq’s base URL
+ I've received grok api key. But we are implementing openai provider.   (https://api.groq.com/openai/v1), you put the Groq key in OPENAI_API_KEY,
+                              Will that work?                             and you set a Groq model name. A call to real OpenAI servers will reject a
+                                                                                                              Groq key.
+  can you share the drive link again, i was on the go and back to my   https://drive.google.com/drive/folders/1AR8d72eL1ZlW7oJxBIsvj4cOATTqFflC
+                                 system                                                                    ?usp=sharing
+                                                                                It is Groq, not OpenAI or Anthropic. In the part folder .env set
+API key provided to us over email is it OpenAPi or Anthropic? Where we
+                                                                       LLM_PROVIDER=openai, OPENAI_API_KEY=<email key>, and OPENAI_MODEL
+                  should put in env file for handson?
+                                                                                              to a Groq model from the email/docs
+      can you provide the .env file and commands to run the app?                    didn’t you find env file google drive link shared with you?
+
+                                                                                   KaryaSetu defaults to gpt-4o-mini (Settings and .env.example). That is an
+                      Please share Groq model name
+                                                                                      OpenAI name; on Groq override OPENAI_MODEL to a Groq model.
+
+                                        {
+                                                                                   Groq rejected the key. Put .env inside the part folder you run (part1 etc.),
+ "detail": "Error code: 401 - {'error': {'message': 'Invalid API Key', 'type':
+                                                                                  OPENAI_API_KEY=gsk_... with no quotes/spaces, LLM_PROVIDER=openai,
+             'invalid_request_error', 'code': 'invalid_api_key'}}"
+                                                                                       then restart uvicorn — an OpenAI sk- key will also 401 on Groq.
+                                        }
+                   Nope, the .env was not there @Gaurav                                      i’ve informed the team. pls post in zoom chat also this
+                                                                                                          This is the link :
+       Can you provide the full code and commands to execute?              https://drive.google.com/drive/folders/1AR8d72eL1ZlW7oJxBIsvj4cOATTqFflC
+                                                                                                           ?usp=sharing
+
+                                                                             Stream only the current stage (SSE like KaryaSetu part 2), save the result,
+  How the straming sholuld be designed for HITL workflow scenario?          close the stream, and wait for approve/edit. Start a new stream for the next
+                                                                                 stage — do not hold one connection open across the human wait.
+
+                                                                           Same ideas (SDK, stream, structured output), now on the server where most
+   Similar task and concepts we have discussed in last module with
+                                                                           APIs live. Next.js ai unifies useChat/streamText; Python uses vendor SDKs (or
+   NextJs. So what is the reason that we are discussing it again with
+                                                                            a small seam), you wire SSE/Pydantic yourself, and FastAPI def routes use a
+         python. And what is the difference in both approcah?
+                                                                                                              thread pool.
+In my scenarion of a clinical workflow, each response from LLM need to
+                                                                       Correct. Streaming only shows a draft as it types. Do not write to the chart, fire
+   be reviewed by a human.. even if I stream the user did not see the
+                                                                                    orders, or start the next step until a human approves.
+                         actual effect of it.. right?
+        Why is it essential to stream in use cases like karyasetu?                                       live answered
+
+                             What i mean is…
+                                                                            No. A drop is just a broken pipe. Trust a terminal signal (finish_reason, SSE
+If we are streaming a response word-by-word and the internet cuts out
+                                                                            done/[DONE]); if that never arrives, treat the draft as incomplete — the SDK
+halfway through, how do we know if the AI actually finished its thought,
+                                                                                                   will not mark it finished for you.
+or if it just got disconnected? Does the SDK handle that automatically?
+
+Does turning stream=True cost more money or use more tokens than a          No. You pay for the same input/output tokens. The open connection is time,
+regular request, since we are keeping a connection open to the server       not extra tokens — streaming is usually the same price as one non-stream
+                        for a longer period of time?                                                           call.
+   If the AI is sending back code or a table, it usually needs special
+formatting (like Markdown) to look right. How do we format the text on       Keep a growing string and re-render Markdown on each chunk. Incomplete
+ the screen while it is streaming, before we even know what the final       fences/tables look rough until they close — that is normal; polish after done
+                           output is going to be?
+ If I am building an AI coding assistant, is there a point where streaming
+                                                                            The server sends as fast as the model. Slow it only in the UI (buffer/throttle) if
+is actually too fast for the user to read? Can we control the speed of the
+                                                                            you want a typewriter feel — for a coding assistant, prefer full speed; people
+ stream, or do we just take it as fast as the server can give it to us? How
+                                                                                          skim and wait for the final code, not each token
+                   to judge this for universal applicability?
+
+                                                                             Install it wherever the app runs — it is a pip package (requirements.txt), not a
+  Is it necessary to install and configure the SDK on the deployment
+                                                                              local-only tool. Prod needs the same libs plus env keys; nothing extra to “set
+    server, or is it only required for running the application locally?
+                                                                                                           up” on the machine.
+
+   During which session we are going to cover for the Agent files like          Not this one — today is KaryaSetu (SDK, stream, structured output).
+                                                                              AGENTS.md / SKILL.md are Cursor/agent-instruction files; they belong in a
+                        agent.md, skills.md etc ?                                         later AI-coding-tools session, not this Python lab.
+
+   in mail you just shared the API key, and not the model.. for which
+                                                                                           KaryaSetu’s default model is gpt-4o-mini (OpenAI)
+                      provider i should use that key
+
+Our demo application expects a structured request payload containing
+  fields like 'job description' and 'experience'. However, users often           Add a first LLM call with a Pydantic/JSON schema (job_description,
+ provide unstructured text (e.g., bulleted text or loose conversational      experience). Validate the JSON, then pass those fields into KaryaSetu’s real
+paragraphs). How can we use the SDK to parse this unstructured input                                            endpoint
+                    into a structured response payload?
+
+                                                                             Use a structured LLM call to split it into job posting and experience, then run
+What if we not want to force user to send request in particular format?
+                                                                                 analyze/letter/report as usual — the form is only inside the app, not
+                        then how we can do so?
+                                                                                                    something the user must fill.
+                                                                              Yes. Same job: describe the object, force the model to fill it, validate. Zod +
+ is this pydantic + response_schema similar to generateObject+zod in
+                                                                             generateObject on the JS side; Pydantic + json_schema / structured() on the
+                                nextjs?
+                                                                                                              Python side
+ If the AI is forced to follow this strict Pydantic schema, what actually
+happens if it fails? For example, if the AI simply cannot find 3 skills to     The SDK does not retry. Strict decoding tries to block bad JSON; leftover
+list (since min_length=3), or if it accidentally writes a headline that is    Pydantic checks (min_length, max_length) raise on model_validate and the
+ 141 characters long, does the whole request crash, or does the SDK                          request fails unless you add your own retry.
+                   automatically ask the AI to try again?
+
+If the request fails and we have to retry it, are we billed twice by the AI
+provider for both the failed attempt and the successful one? If so, how
+                                                                            Yes — each model call that ran is billed. Cap retries (e.g. 2), stop on the same
+   do we prevent a bad prompt from looping forever and draining our
+                                                                               validation error, log and fail. The SDK talks to the API; spend limits are still
+                                 budget?
+                                                                                                                   your job.
+ If we have to write our own retry logic every time, doesn't that defeat
+                  the purpose of using a high-level SDK?
+                                                                            It can retry and re-parse for you, but it is extra weight. A two-try cap next to the
+     Isnt using a tool like LangChain to rectify the situation a better
+                                                                             SDK is enough here — use LangChain when you actually need chains, tools,
+                                approach?
+                                                                                                        and agents, not just retries
+                                                                               No — FastAPI (or a tool it runs) should talk to the DB. The LLM may ask for
+Can we fit the LLM in between FastAPI and Remote DB server to query
+                                                                            data; your code queries, then you send rows back. Do not let the model sit on
+                  the DB and send response to FastAPI?
+                                                                                                             the DB connection.
+                                                                                The OpenAI Python SDK (also works with Groq/Ollama), LangChain, and
+ Could you please list 2-3 of the most popular, free SDKs that we can
+                                                                              Ollama’s library for a local model with no cloud bill. The packages are free;
+                   use to experiment with this feature?
+                                                                                                         cloud tokens may not be.
+                                                                            Yes. FastAPI has WebSockets. SSE (the cover-letter stream) is server ?
+                                                                          browser only; a WebSocket stays open both ways. @app.websocket("/ws")
+                                                                                          async def echo(ws: WebSocket) -> None:
+                                                                                                      await ws.accept()
+ Can we leverage FastAPI to build applications that require continuous,
+                                                                                                              try:
+two-way communication, such as WebSockets? Please provide sample
+                                                                                                         while True:
+                          app or example of it
+                                                                                                text = await ws.receive_text()
+                                                                                              await ws.send_text(f"echo: {text}")
+                                                                                               except WebSocketDisconnect:
+                                                                                                             pass
+
+                                                                          Yes for this kind of app: HTTP, SSE, WebSockets. FastAPI gives Pydantic for
+  Can NodeJs with Hono/Fastify be used as an alternative of Python
+                                                                           free; in Node you’d use Zod + Vercel ai (or similar). Pick the language your
+                            FastApi?
+                                                                                                       team already ships
+

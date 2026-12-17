@@ -1,0 +1,9 @@
+{
+  "name": "f2-challenge-part1-modern-javascript",
+  "version": "1.0.0",
+  "description": "Solution for the Part 1 challenge: modern JavaScript (modules, destructuring, arrow functions, template literals).",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js"
+  }
+}

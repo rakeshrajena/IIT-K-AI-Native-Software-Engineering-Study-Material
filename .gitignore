@@ -1,0 +1,62 @@
+# Course zip bundles. Extracted slides, PDFs, notebooks, and notes stay tracked.
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Editor and agent metadata
+.cursor/
+.claude/
+
+# OS junk
+.DS_Store
+Thumbs.db
+._*
+
+# Dependencies, native binaries, and build output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.cache/
+*.log
+*.tsbuildinfo
+*.map
+*.node
+*.pack
+
+# Unpacked Next.js reference app and Archive trees (~21k dependency files,
+# including binaries over GitHub's 100 MB limit)
+**/Archive_contents/
+**/reference-app_contents/
+
+# TypeScript compiler unpacked from the JS/TS practice-solutions zip
+**/Practice-Solutions_contents/lib.*.d.ts
+**/Practice-Solutions_contents/typescript.js
+**/Practice-Solutions_contents/typescript.d.ts
+**/Practice-Solutions_contents/diagnosticMessages.generated*.json
+**/Practice-Solutions_contents/tsc
+**/Practice-Solutions_contents/tsc.js
+**/Practice-Solutions_contents/tsc_*
+**/Practice-Solutions_contents/_tsc.js
+**/Practice-Solutions_contents/tsserver
+**/Practice-Solutions_contents/tsserver.js
+**/Practice-Solutions_contents/tsserver_*
+**/Practice-Solutions_contents/_tsserver.js
+**/Practice-Solutions_contents/typingsInstaller.js
+**/Practice-Solutions_contents/_typingsInstaller.js
+**/Practice-Solutions_contents/package-lock.json
+**/Practice-Solutions_contents/.package-lock.json
+**/Practice-Solutions_contents/package_*.json
+**/Practice-Solutions_contents/lib.d.ts
+**/Practice-Solutions_contents/tsserverlibrary.js
+**/Practice-Solutions_contents/tsserverlibrary.d.ts
+**/Practice-Solutions_contents/typesMap.json
+**/Practice-Solutions_contents/watchGuard.js
+**/Practice-Solutions_contents/LICENSE.txt
+**/Practice-Solutions_contents/SECURITY.md
+**/Practice-Solutions_contents/ThirdPartyNoticeText.txt

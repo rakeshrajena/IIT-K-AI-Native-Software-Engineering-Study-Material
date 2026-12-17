@@ -1,0 +1,84 @@
+                               Question                                                                         Answer
+                                                                              Zustand is in-memory app state (RAM; gone on refresh unless you persist).
+    Could yo please explain Zustand library V/S browser indexedDB?          IndexedDB is a browser disk database that keeps data after refresh. They solve
+                                                                                            different jobs; Zustand can save to IndexedDB.
+  Facing an issue, I’m not able to create Gorg account with hotmail and
+                                                                                                      can you try out with gmail ?
+                         outlook e-mail account?
+                                                                        No. TanStack Query caches data in the browser for one user's tab; Redis is a shared
+         Can we use Tanstack in-place of Redis? Please explain
+                                                                                         server-side store many users and servers read from.
+                                                                          Redis is an in-memory data store used for caching, session storage, and fast key-
+                         What is Redis used for?
+                                                                                                 value lookups to speed up applications.
+                                                                          You don’t rewrite localhost:3000. Deploy the app (e.g. Vercel), attach your domain,
+how convert localhost:3000 URL to production systemwith specific domain
+                                                                        and put the live URL in an env var like NEXT_PUBLIC_APP_URL — never hardcode
+                          or production URL?
+                                                                                                                localhost.
+                                                                         Don’t hardcode the model in streamText(). Read the name from an env var, feature
+how to implement logic where if we want to change model in streamText()
+                                                                           flag, or DB, pass that into streamText({ model }), then change the value in prod
+                           during production?
+                                                                                                         without a code change.
+                                                                          Chip Huyen’s AI Engineering is the best general book. Pair it with Designing Data-
+  Any recommended books for this course? In general for AI Native SE
+                                                                         Intensive Applications for data/cache, and use the Next.js + Vercel AI SDK docs for
+                  topics we thru through in this course.
+                                                                                              the web/agent bits — those beat most books
+
+                                                                          TanStack + Python backend gives you full control and language flexibility for the API
+      What are the tradeoff's of having React, tanstack + python VS        layer but means managing two separate deployments and no built-in SSR; Next.js
+                               react+nextJS                               gives you integrated SSR/routing/API routes in one JS/TS codebase but ties you to
+                                                                                      Node/Vercel-style conventions and less backend flexibility.
+
+                                                                          Yes — Supabase is managed Postgres plus auth, storage, and APIs; you can use it
+           can we use Supabase like platform's for postgress?
+                                                                           instead of self-hosting Postgres when you want that bundle, not just a database.
+PS C:\youtube\upgrade\05-09-2026> --typescript --tailwind --app --no-src-
+                                dir --no-eslint \
+                               At line:1 char:5
+          + --typescript --tailwind --app --no-src-dir --no-eslint \
+                                       +~
+               Missing expression after unary operator '--'.
+                               At line:1 char:5
+          + --typescript --tailwind --app --no-src-dir --no-eslint \
+                               + ~~~~~~~~~~
+        Unexpected token 'typescript' in expression or statement.
++ CategoryInfo : ParserError: (:) [], ParentContainsErrorRecordException
+        + FullyQualifiedErrorId : MissingExpressionAfterOperator          PowerShell treated those --flags as a new command. Put the whole thing on one line,
+                                                                                starting with npx create-next-app@latest . — don’t use \ (that’s bash).
+PS C:\youtube\upgrade\05-09-2026> --import-alias "@/*" --use-npm --yes
+                               At line:1 char:5
+                  + --import-alias "@/*" --use-npm --yes
+                                       +~
+               Missing expression after unary operator '--'.
+                               At line:1 char:5
+                  + --import-alias "@/*" --use-npm --yes
+                             + ~~~~~~~~~~~~
+       Unexpected token 'import-alias' in expression or statement.
++ CategoryInfo : ParserError: (:) [], ParentContainsErrorRecordException
+        + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+
+
+Stil confused about which directory to make the project in, do we make a
+                                                                           see the app should be named cineseat . then put the folders inside the cineseat in the
+  new directory, create next app in that directory and paste the various
+                                                                                                  proper path as mentioned in the readme
+               folders from each sections in that directory?
+If we use another database like Oracle then also it will be integrated via Prisma does not officially support Oracle — you’d pick another ORM (or a community
+   prisma? Also please show once, which part of the code needs to be              adapter). For DBs Prisma does support, you mainly change provider in
+        chnaged for using Oracle data base instead of Postgresql                        schema.prisma and DATABASE_URL, not app query code.
+can the lighthouse also integrated as a part of CI process so that it wont
+                                                                            Yes — run Lighthouse CI in GitHub Actions and fail the job if scores drop below your
+  deploy the code unless all these parameters have a certain threshold
+                                                                                         floors; then don’t merge/deploy until that check is green.
+                                 score?
+               FOLLOW UP Question to below question:
+can the lighthouse also integrated as a part of CI process so that it wont
+ deploy the code unless all these parameters have a certain threshold        No — GitHub Actions cannot reach your laptop’s localhost. Start the app (or use a
+                                 score?                                               preview URL) on the CI runner, then point Lighthouse at that.
+
+             Will localhost url accessible in github actions?
+

@@ -1,0 +1,263 @@
+                                    Question                                                                      Answer
+                                                                                     Generally, it can't. But it depends on the access-control policies
+     In shared architecture --> Tenant A can get data of Tenant B right ?              defined; if cross-tenant access is permitted by the policies,
+                                                                                                   Tenant A can access Tenant B's data.
+          how about same db with different tables for each tenant ?                                  example can be enteprise Saas
+                                                                                     it is thecomponent responsible for managing the overall platform
+           what is the central management plane? is it a harness?                       and its tenants, rather than executing the actual retrieval and
+                                                                                                          generation for every query.
+                                                                                          dedicated DB per tenant does not imply dedicated app
+    in option 3, these are app instances , right ? sahring the same image
+                                                                                           instances., we can structure the services accordingly
+In ALL of these architectures, the application still needs custom logic in place
+   to check if the respective user is authorized to access the passed tenant                         Sir is taking you through this now
+                                      right?
+                                                                                        Do not cache solely on the query embedding or semantic
+                                                                                                                similarity.
+           Sir, how can we prevent Unscoped Semantic Caching?
+                                                                                           Include tenant identity in the cache namespace/key.
+ even for the siloed architecture/? then what is the point of siloing in the first    Siloing protects the underlying data and resources at the layer
+                                     place?                                                               where it is implemented.
+                                                                                        Not inside LlamaIndex itself. LlamaIndex is a framework that
+                                                                                        calls a database; it is not a database, so it has no row-level
+                                                                                          security of its own. But if LlamaIndex stores its vectors in
+                                                                                            PostgreSQL with pgvector, RLS still works, because
+ RLS can it be configured in lamma index? if we are using lamma index in
+                                                                                      PostgreSQL enforces it on every query LlamaIndex sends. We
+ embedding and retrieval process? can we grant access to rows in table in
+                                                                                      enable RLS on the table LlamaIndex uses, tag each chunk with
+                               lamma index?
+                                                                                     its tenant, and let each hospital's searches run as that hospital's
+                                                                                       database role. With other vector stores that have no RLS, we
+                                                                                            can only use LlamaIndex's metadata filters, which is
+                                                                                                            application-level filtering
+                                                                                          A policy is a conditional rule defined in PostgreSQL to
+                what are the policies ? is it a if else condition?
+                                                                                           determine which rows a user can access or modify.
+                                                                                      Yes, RLS is possible, but configure the RLS policies directly in
+  if we are configuring PostgreSQL(pgvector) with lammaindex framework,                  PostgreSQL, not through LlamaIndex APIs. LlamaIndex
+                  then through framework RLS is possible?                               executes retrieval queries, and PostgreSQL automatically
+                                                                                                    enforces the configured policies.
+                                                                                    by "applied models" they mean applying security policies to
+  Do the "applied models" here mean applying the policies to Embedding             models, they might instead be referring to model governance,
+                                Models?                                            access policies, deployment policies, or model selection per
+                                                                                               tenant—which is a different concept.
+ please correct me, we just discussed about isolation of different orgs data,
+                                                                                    RLS adds a database-enforced safeguard. And for the LLM,
+but with RLS, why do we need to isolate them, we can have an entire db and
+                                                                                   access control is implemented outside the model—at retrieval,
+ segment orgs based on org ids. or is the isolation specifically for llms? but
+                                                                                     policy enforcement, context assembly, caching and other
+  with RLS, it seems to tedious to isolate data, can llms have mechanism
+                                                                                                       data-access boundaries.
+                               similar to RLS?
+                                                                                      Instead of assigning a single global role to each user, maintain
+    I work on health care project where a user in single tenant might have
+                                                                                        permission mapping tables containing user IDs, roles, and
+different role for different entity (disease level role, hospital level role, region
+                                                                                           scopes (e.g., disease, hospital, and region), and use
+     level role), how this custom permission model can be handled in this
+                                                                                     Role-Based Access Control and Attribute-Based Access Control
+                                       context?
+                                                                                                   to enforce fine-grained permissions.
+                                                                                  Yes the impact is not inherently significant. It depends primarily
+   does enabling the RLS or other grant permissions impact the db query              on how the policies are implemented, how complex the
+                             performance ??                                        authorization conditions are, and whether the database can
+                                                                                                     optimize those conditions.
+                                                                                   PostgreSQL RLS is a relational database security mechanism;
+                                                                                  a vector database does not necessarily have an equivalent RLS
+                                                                                  mechanism. It depends on which vector database you're using.
+
+                                                                                  In a RAG architecture, vector data is usually accessed through
+   These constaints on the table are for postgres . how about the data on
+                                                                                  a vector-store API, and security is often implemented through a
+                                vector DB?
+                                                                                                           combination of:
+                                                                                        - Native tenant isolation / namespaces / collections.
+                                                                                                          - Metadata filters.
+                                                                                        - Database-level access controls, where supported.
+                                                                                          - Application-level authorization before retrieval
+ where it is configured that e.g. perticular doctor from hospital B will modify   That is configured in the authorization layer and enforced at the
+                     records of hospital B in shared table                                                data-access layer.
+                                                                                 Not necessarily. It depends on which PostgreSQL integration
+                                                                                you are using in LlamaIndex and whether you are creating the
+                                                                               database schema yourself or allowing the integration to manage
+                                                                                                              it.
+     if we used lamma index framwork and configured PostgreSQL with
+   lammaindex API but do we still require schma (table) to be created for      If you use LlamaIndex with PostgreSQL/pgvector, there are two
+               PostgreSQL through sql alchemy via alembic?                                            separate concepts:
+                                                                                - LlamaIndex API: handles embedding, indexing, retrieval and
+                                                                                               interaction with the vector store.
+                                                                                 - Database schema: the actual PostgreSQL tables, columns,
+                                                                                   indexes, constraints and policies where the data is stored.
+                                                                                   Managed Identity answers: "Which application/workload is
+                                                                                  connecting to the database?" It does not inherently answer:
+   If we are using Managed Identity to connect to the DB (Password less
+                                                                                "Which doctor is making this particular request?" That second
+  authentication to connect to DB), how would it know the "current_user"?
+                                                                                identity must be carried through your application authorization
+                                                                                                          architecture.
+                                                                                  Passwordless doesn't mean there's no database user. The
+                                                                               managed identity still gets its own role in PostgreSQL. The app
+                                                                                  gets a token from Microsoft Entra and sends it in place of a
+                                                                               password. PostgreSQL checks the token and logs the app in as
+                                                                                that role, so current_user is the managed identity's name. The
+   If we are using Managed Identity to connect to the DB (Password less
+                                                                               catch is that one managed identity belongs to the app, not to a
+  authentication to connect to DB), how would it know the "current_user"?
+                                                                                 hospital, so every tenant would have the same current_user.
+                                                                               The fix is that the app logs in as its identity and then switches to
+                                                                                    the tenant's role with SET ROLE hospital_a. After that,
+                                                                                  current_user is hospital_a and the same RLS policy works
+                                                                                                           unchanged
+                                                                                  The API authenticates the user, identifies their user ID and
+                                                                                  tenant ID, and securely passes this identity to PostgreSQL
+ if we access the DB via an API, how would the DB knows the correct user
+                                                                               through session variables within the database transaction; RLS
+                   context so that it can apply the RLS?
+                                                                                then uses this context to evaluate the user's permissions and
+                                                                                                     restrict data access.
+                                                                             Yes. With PGVectorStore you don't write any CREATE TABLE.
+                                                                               The first time LlamaIndex connects, it creates the table itself,
+                                                                                 and the pgvector extension and the schema too if they're
+Lammindex when interacts with vectorstore then it creates its own table with
+                                                                             missing. It isn't a separate vector database: it's an ordinary table
+ vector database right? User does not create custom schema explicitly for
+                                                                              inside your existing PostgreSQL database, with one column of
+                          database in this right?
+                                                                             type vector. LlamaIndex fixes the table's layout. You choose its
+                                                                                name and schema, but you can't add your own columns, so
+                                                                                  extra information like tenant_id goes into the metadata.
+                                                                                    yes we have a practical session to demonstrate setting session
+    can we use session variables if we use an ORM to access the DB?                  variables and using them with RLS through an ORM, that is a
+                                                                                                    very good hands-on exercise.
+                                                                                        Not necessarily current_user; the application sets the
+                                                                                         authenticated user's context (e.g., app.user_id and
+  This means, always prpgrammatically we will have to keep changing the
+                                                                                     app.tenant_id) once per transaction, and PostgreSQL RLS
+            "current_user" in DB before executing the query?
+                                                                                    automatically applies the corresponding policies to all queries
+                                                                                                        within that transaction.
+                                                                                  Yes, we can explore this in the lab session. LlamaIndex
+       Here, if we are using lammindex, then we can not change table                 abstracts the vector-store operations, but enabling
+ configurations explicitly. If tenant_id is added to metadata, then how RLS is  PostgreSQL-native RLS and defining the associated policies
+ enabled for that table in PostgreSQL through lamma index API because we       would generally require database-level configuration, which is
+are not dealing with any other SQL commands (to be executed externally i.e. not automatically done by adding tenant_id to the metadata. We
+   outside lammindex API) that proferssor has explained in current slides      can look at how this can be integrated into the workflow during
+                                                                                                           the lab.
+ If we are using managed identity to connect to DB, same managed Identity
+ app user will be detected as "current_user", this will not refer to the actually        The distinction is: Managed Identity authenticates the
+logged in user => For this scenario, we will have to always programmatically           application to the DB; the application must propagate the
+we will have to keep changing the "current_user" in DB before executing the           individual user's authorization context for fine-grained RLS.
+                                    query?
+                                                                                   You're right that current_user will be the managed identity, the
+                                                                                  same for every user. But we don't keep changing current_user.
+                                                                                  Instead, the policy reads a different value, a per-request setting
+ If we are using managed identity to connect to DB, same managed Identity
+                                                                                      such as app.tenant_id. At the start of every request, the
+ app user will be detected as "current_user", this will not refer to the actually
+                                                                                     application tells PostgreSQL who the logged-in user is, by
+logged in user => For this scenario, we will have to always programmatically
+                                                                                    setting that value inside the transaction. This happens in one
+we will have to keep changing the "current_user" in DB before executing the
+                                                                                  place, a connection hook, so nobody writes it before each query
+                                    query?
+                                                                                   by hand. When the transaction ends, PostgreSQL forgets the
+                                                                                   value. If the app forgets to set it, the user sees zero rows, not
+                                                                                                               everything
+                                                                                     By passing data through a trained neural network that maps
+          how the embeddings are generated with multiple values                     each input to a list of numbers representing its distinct features
+                                                                                                               and context
+                                                                                      yes, This is particularly useful in embeddings, because an
+    whats actually co-sine similarity, any read/resources. I know its a
+                                                                                    embedding represents text, images or other data as a vector of
+mathematical calculation which shows the closeness or similarity between 2
+                                                                                      numbers. We want to know whether two vectors point in a
+                             entities, but how!
+                                                                                           similar direction in that high-dimensional space.
+                                                                                    No — you do not necessarily need to create 5,000 PostgreSQL
+ now Let say Hospital A has 2k users, Hospital B has 3k users, should we              database users to implement RLS. In a typical multi-tenant
+      created these 5K use in the database level to provide RLS?                     application, that would actually be an unnecessarily complex
+                                                                                                               approach.
+       Here, if we are using lammindex, then we can not change table
+                                                                                     Correct, the LlamaIndex API has no switch for RLS. But RLS
+ configurations explicitly. If tenant_id is added to metadata, then how RLS is
+                                                                                     isn't something we run with each query. It's a property of the
+ enabled for that table in PostgreSQL through lamma index API because we
+                                                                                      table, set once, just like creating the database or installing
+are not dealing with any other SQL commands (to be executed externally i.e.
+                                                                                                                 pgvector.
+   outside lammindex API) that proferssor has explained in current slides
+                                                                                     No. RLS doesn't make tenants wait for each other. A policy is
+   Do we concurrency trade off to handle multitenet nodes of postgresql
+                                                                                     just an extra condition PostgreSQL adds to each query, like a
+                        operations on row data
+                                                                                              hidden WHERE clause. It doesn't add locks.
+ here, whatever is provided in "context" in cpgrams example, some text can
+  be mentioned in "prompt" and it should still generate the same output as                                         yes
+                      context with prompt as well right?
+                                                                                     Yes, you are raising a very good point. Context and prompt can
+                                                                                      overlap in practice, and text placed in either can sometimes
+                                                                                      produce the same output. The distinction is more about their
+                                                                                    function in the interaction than about a strict technical boundary.
+ here, whatever is provided in "context" in cpgrams example, some text can
+  be mentioned in "prompt" and it should still generate the same output as
+context with prompt as well right? => Here then what would be the difference
+                                                                                     - Prompt: Tells the model what to do — the task, instructions,
+                       between context and prompt?
+                                                                                                   expected format, constraints, etc.
+                                                                                    - Context: Provides the information the model should use while
+                                                                                    performing that task — background, data, conversation history,
+                                                                                              documents, facts, or situational information.
+doesn't it overly increase the token consumption? or for user billing, is it only    Yes — Context Engineering can increase token consumption,
+                 the user's query thats considered for billing ?                                     sometimes substantially.
+                                                                             https://pgportal.gov.in/Home/Preview/Q29tcHJlaGVuc2l2ZUd1a
+do we have workflow driven states in context engineering to arrive greviance
+                                                                             WRlbGluZXNGb3JIYW5kbGluZ1RoZVB1YmxpY0dyaWV2YW5j
+                    closure in CPGRAMS over promt
+                                                                                         ZXMucGRm?utm_source=chatgpt.com
+                                                                                     Yes we do above is a publicly available official Government of
+do we have workflow driven states in context engineering to arrive greviance
+                                                                                          India document that includes an actual CPGRAMS
+                    closure in CPGRAMS over promt
+                                                                                                      grievance-flow diagram.
+do we have workflow driven states in context engineering to arrive greviance
+                                                                                                                   Yes
+                    closure in CPGRAMS over promt
+do we have workflow driven states in context engineering to arrive greviance https://docs.cloud.google.com/architecture/genai-customer-supp
+                    closure in CPGRAMS over promt                                              ort?utm_source=chatgpt.com
+                                                                               HyDE generates a hypothetical answer or document based on
+                                                                                the query. That hypothetical text is embedded and used as a
+                                                                                                       search vector.
+   In this HyDE example, how are we passing the user context for RLS?
+                                                                                    However, when the actual database retrieval occurs,
+                                                                                    PostgreSQL applies RLS to the underlying records.
+                                                                               No — HyDE does not retrieve a document from a private data
+ From where HyDE generate the documents as a first step? is that from a
+                                                                              store to generate its hypothetical document in the first step. The
+                        private data store?
+                                                                                   hypothetical document is generated by the LLM itself.
+                                                                               Yes, in a basic RAG pipeline, you pass the user query at two
+                   For RAG, we pass the user query. rt?                         separate stages: first to search your knowledge base, and
+                                                                                           second to generate the final answer.
+                                                                               After each search, we show the LLM the original question and
+                                                                              all the passages collected so far, and ask it to check: what facts
+                                                                              does the question need, and is each fact stated in a passage? If
+                                                                                every fact is covered, it answers. If one is missing, it writes a
+  In iterative retrieval, how to know when to stop? (How to determine if we   search for exactly that missing fact. To keep the model honest, it
+               have enough evidence or we need to retry again)?                 must name which passage supports each fact, and our code
+                                                                               checks those passages really exist. On top of that we keep two
+                                                                                safety stops that need no judgement: stop if a search brings
+                                                                               nothing new, and stop after a fixed number of hops, answering
+                                                                                                   with whatever we have
+                                                                      In normal RAG, the database is a pile of paragraphs, each with
+                                                                      a vector, and we fetch the paragraphs closest to the question. In
+                                                                        GraphRAG, before any question arrives, an LLM reads every
+                                                                       paragraph and writes down the things it mentions, like people,
+Between RAG and GraphRAG, what and all changes? The vector store? can projects and incidents, and how they connect. That becomes a
+                 you please compare and contrast?                      map. Questions are answered by following the map. So 'Who
+                                                                         approved the budget of the project that caused INC-4471?'
+                                                                         becomes a walk: INC-4471 → Project Atlas → R. Mehta. A
+                                                                        similarity search can't make that walk, because the question
+                                                                                            never mentions Atlas
+

@@ -1,0 +1,366 @@
+                              Question                                                                            Answer
+                                                                          With Tailwind you still have one small CSS file, but it only contains Tailwind's @tailwind
+            Don't we have a seperate css in this case?
+                                                                          base/components/utilities directives. You stop/don’t write custom class definitions in it.
+ but isn't tailwind.css is just a reductancy/de-evolution, i mean, if                       Tailwind can feel like putting styling back into HTML.
+css was created to move styling from html code to seperate code
+components, then doesn't tailwind does the opposite? we declare            But it uses small, reusable utility classes instead of custom CSS. This can make styling
+                  the style within the structure(divs)                              faster and more consistent, though the HTML may become crowded.
+Utility first design provide more flexibilty, however if I want similar
+stylings across the headers . In place of just using a single class
+ across, I need to visit all headers across pages and modify. Is          Yes that's exactly what design tokens (CSS variables) and Tailwind's theme config solve.
+ there a way I can still use utility but can have single source for
+                             certain blocks
+                                                                          shadcn/ui copies the component code into your project, so you own and can edit it. But it
+                                                                                still uses npm packages like React, Tailwind, and icons, which are stored in
+So if we use shadcn/ui we don't need node modules at all or they                                              node_modules.
+                         work together
+                                                                               So, shadcn/ui reduces dependency on a separate UI library—it doesn’t remove
+                                                                                                            node_modules
+                                                                                                               Mostly correct.
+
+                                                                           shadcn/ui provides styled components using Tailwind CSS, and many components use
+                                                                                                   Radix UI for accessibility and behavior.
+  Sahdcn UI - if we use it ---> then not to think of Radix right ?
+                                                                          You usually use shadcn/ui directly, so you don’t need to work with Radix manually. Think
+  Shadcn UI is on top right --- combination of tailwind + Radix
+                                                                                                                   of it as:
+
+                                                                                                     Radix = behavior and accessibility
+                                                                                                             Tailwind = styling
+                                                                                        shadcn/ui = ready-to-customize components combining both
+               can shadcn be used in react native?                                For React Native you'd look at alternatives like NativeBase or Tamagui.
+                                                                                           They are similar in purpose, but not exactly equivalent.
+
+                                                                                  NativeBase/Tamagui: installable UI libraries with prebuilt components.
+        is nativebase and tamagui equivalent to shadcn?
+                                                                             shadcn/ui: copies component code into your project, so you own and customize it.
+                                                                            Tamagui is the closest for React Native, while NativeBase is more like a traditional UI
+                                                                                                             component library.
+                                                                      Gluestack UI, NativeBase, and Tamagui are similar because they provide reusable UI
+               so its gluestack n these are similar
+                                                                                                 components for React Native.
+When I create lot of CVA i there a way to make sure that bundle      cva itself just produces class strings, so unused variants never make it into the final CSS
+           only ships the ones I used in my code??                                                               bundle
+                                                                      No — there's no automatic detection. The relationship is established explicitly through
+  does it automatically detect that CardHeader is a kindof child
+                                                                      React Context: the <Card> parent creates and provides a context, and <CardHeader>,
+               component of Card component?
+                                                                                                <CardFooter> etc. consume it.
+                                                                      For a company-level shared library, MUI or Chakra are actually the better fit — they're
+ If we plan to build reusasble component library at company level       designed to be consumed as an npm package across multiple apps. shadcn/ui's
+that can be resused by all other applications... can shadcn or MUI   copy-paste model works against you here, since every app would own its own copy and
+                               Chakra                                 keeping them in sync becomes a maintenance burden. You'd essentially be rebuilding
+                                                                                                   what MUI already solves.
+                                                                      shadcn/ui gives you the actual component code inside your project. You can change it
+                                                                                      however you want, but you must maintain it yourself.
+can you please explain shadcn ui vs full component library (mui)
+                                                                     MUI is a ready-made library installed as a dependency. You use its components through
+                           again?
+                                                                                             APIs, and the library handles updates.
+
+                                                                                 In short: shadcn gives you the code; MUI gives you the package.
+                                                                     Yes, for components built with Radix UI. They inherit Radix’s accessibility features, such
+                                                                                          as keyboard navigation and ARIA behavior.
+   are shadcn ui components also accessible and inherit radix
+                    accessibility properties?
+                                                                       However, not every shadcn/ui component uses Radix, so accessibility can vary. You
+                                                                                           should still test your final implementation.
+                                                                     You can get the component source code from the shadcn/ui website or install it using the
+                                                                                                        shadcn CLI.
+  shadcn UI component source code can be downladed from
+where? and can be copied to user projet right then AI can modify     The code is copied into your project, usually inside a components/ui folder. After that, you
+                  those source files right?                                  own the files, so you—or an AI coding tool—can modify them directly.
+
+                                                                                     Just remember to review and test any AI-made changes.
+                                                                           Best way - Use shadcn/ui for components you need to customize heavily.
+     By copying the code directly from repo , may add more
+                                                                          Use a traditional library like MUI for components you want maintained for you.
+   maintainabilty developer side. Mean if any security issues
+                                                                               Track the original shadcn source and regularly check for updates.
+reported its overburden developer and may loose the community
+                                                                                               Keep shared components in one place.
+      contributions. Suggest what should be the best way
+                                                                                     Review dependencies and run security checks regularly
+                                                                   Think of them as increasing strictness — A is the bare minimum (e.g. alt text on images),
+          Hows does these levels differ? A, AA, AAA?               AA adds contrast ratios, full keyboard support, and visible focus indicators, and AAA goes
+                                                                         furthest with stricter contrast (7:1), no time limits, and sign language support.
+is there an LTS vs frontrunner variation when it comes to WCAG
+                                                                      AA is the practical target; AAA is often too costly to apply across an entire product.
+               and AA or do we use the default?
+                                                                      Regulations kick in for publicly accessible digital services like government websites,
+    its a choice of the users to use a system, where does the                             e-commerce, banking, healthcare platforms.
+                  regulation actually takes effect.
+                                                                          If your product serves the general public, you're legally required to meet AA.
+                      what is 4:5:1 ratio?                                               please listen to the lecture, it will be discussed
+                                                                                WCAG is mainly a set of accessibility guidelines, not a test tool.
+
+                                                                                                  You can test it using tools like:
+
+                                                                                                        axe DevTools
+For WCAG do we have some validation tests to implement it or is
+                                                                                                         Lighthouse
+               it just a standard document?
+                                                                                                            WAVE
+                                                                                                    Keyboard-only testing
+                                                                                                       Screen readers
+                                                                    These tools find many issues, but manual testing is still needed. Think of WCAG as the
+                                                                            building rules, and these tools as inspectors checking your building.
+                                                                              Yes, you can give the WCAG website to an AI agent as a reference.
+
+                                                                    It can help explain rules and suggest fixes, but it may not reliably understand the entire
+ Can we provide WCAG website as grounding to an AI agent?              site at once. Give it specific WCAG pages or criteria, such as WCAG 2.2, Success
+            Can it efficiently take context from it?                                                     Criterion 1.4.3.
+
+                                                                    Use AI for guidance, then confirm results with automated tools and manual accessibility
+                                                                                                            testing.
+                                                                                                   Usually, there’s no conflict.
+
+                                                                      The browser handles shortcuts like Tab, Alt + Left, and Ctrl + L. The web application
+using keyboard navigation is really compatible with the browser
+                                                                        handles navigation between elements, such as buttons, links, and form fields.
+navigation, does there is a sight of confict between the browser
+                   and the web application?
+                                                                     Conflicts can happen if an app overrides browser shortcuts or uses custom keyboard
+                                                                    handlers incorrectly. Good accessibility practice is to avoid overriding standard browser
+                                                                                                            shortcuts.
+                                                                      WCAG is a set of accessibility guidelines for building websites and apps. Your browser or
+                                                                          operating system’s accessibility settings are separate tools that help users.
+ Oh so the accessibility section in the settings is part of WCAG.
+                              Right?
+                                                                       However, websites should be built to work well with those settings, such as zoom, high
+                                                                                       contrast, screen readers, and keyboard navigation.
+                                                                                ARIA mainly helps screen readers understand custom UI elements.
+
+                                                                         It can also help other assistive technologies, but it does not usually change how an
+ARIA attributes are only useful for screen reader or has any other
+                                                                                                       element looks or behaves.
+                           use cases?
+                                                                        Use native HTML elements first—like <button> and <nav>—and add ARIA only when
+                                                                                                           necessary.
+                                                                                      They usually add the basic ARIA behavior automatically.
+
+                                                                      But some labels depend on your app—for example, what an icon-only button means or
+ why does shadcn components and even MUI components not
+                                                                      which field an error belongs to. The library cannot know that, so you must provide those
+ add aria attributes in first pass, the user has to decide for each
+                                                                                                                details.
+                             component?
+                                                                       Example: A component can create a button, but only you know whether its icon means
+                                                                                                “Search,” “Delete,” or “Close.”
+       What’s the difference between aria-describedby vs                      aria-labelledby points to the element that gives a control its name or title.
+               aria-labelledby. I missed that part.                     aria-describedby points to extra information, such as instructions or error messages.
+As Adding ARIA is helpful for the users but it would also create a
+heavy html page ,which can also impact page performance . Can ARIA attributes are just plain HTML attributes with negligible performance impact they add
+ we do it conditinally based on the screenreader and other user                               almost no weight to the page
+                           separately ?
+                                                                          Yes. Tools like axe, Lighthouse, and Accessibility Insights can detect many ARIA
+                                                                                                       problems automatically.
+
+is there a coverage tool to assess aria implementation or does it      But they cannot understand the correct meaning in every case, so human review is still
+have to come from the user everytime? Can Claude generate an                                                 needed.
+            acceptable spec to do this piece of task?
+                                                                      Claude can generate a good ARIA implementation specification, including required labels
+                                                                       and descriptions. However, a developer should review it and test with a keyboard and
+                                                                                                         screen reader.
+                                                                     Usually, you should build one accessible experience for everyone, not separate pages
+                                                                                                      based on disability.
+what happens if it doesnt fit maybe or a disabled user compared
+to a normal user. can we show same page differently to the user
+                                                                    Users’ browser or system settings—such as zoom, dark mode, reduced motion, and high
+ based on the disability? I know we are defining single standard
+                                                                     contrast—can automatically affect the page. You can support these settings with CSS.
+  for all across, but do we change that based on maybe system
+                   settings in the users machine?
+                                                                    Avoid detecting a person’s disability directly. Instead, let users control preferences when
+                                                                                                              needed.
+                                                                                            ARIA alone doesn’t create a focus trap.
+
+                                                                                                For a modal dialog, you need to:
+
+How ARIA solves focus trap? User can still struggle to go back to                                  Move focus into the dialog.
+ previous backdrop window if dialog is currently focused right?                                    Keep Tab inside the dialog.
+                                                                               Return focus to the element that opened it when the dialog closes.
+                                                                                          Allow Escape to close it, when appropriate.
+                                                                    ARIA only describes the dialog. A dialog library, such as Radix, usually handles the focus
+                                                                                                           behavior.
+                                                                       Yes, open-weight LLMs such as Qwen and SmolLM were likely trained on publicly
+                                                                         available web content, which may include WCAG and ARIA documentation.
+are open weight llms are trained on this? like gwen or smol 9-16b
+                             models?
+                                                                      However, the exact training data is usually not fully disclosed, so they may not know
+                                                                     every detail or the latest updates. Always verify their answers against official sources.
+                                                                    Yes, axe-core can flag accessibility issues in external components if they appear in the
+                                                                                                         rendered page.
+sys i am using axe-core and building app with wcag principles but
+                                                                      But it may miss issues that require human judgment, such as confusing labels, poor
+   some external dependencies i use don't use principles ..can
+                                                                                         keyboard flow, or bad screen-reader wording.
+                      axe-core flags them?
+                                                                       Run axe against the complete page, including dependency-generated UI, and also
+                                                                                         perform keyboard and screen-reader testing.
+                                                                      Yes, developers should add automated accessibility tests, such as axe-core, during
+                                                                                                  development and in CI.
+             shold the developer write these tests?
+                                                                    But accessibility is shared responsibility. Designers, QA, and product teams should also
+                                                                                        review usability with keyboard and screen readers.
+                                                                       Email is trickier since axe-core won't work directly. Practical options are Litmus
+       How to check accessiblity for any email template?           Accessibility or Email on Acid which have built-in accessibility checkers, or you can paste
+                                                                                                     the HTML into WAVE
+                                                                   axe-core automatically checks the rendered HTML for common accessibility issues, such
+                                                                                                            as:
+
+                                                                                                       Missing image alt text
+                                                                                                        Poor color contrast
+                then what does Axe-core does?
+                                                                                                        Missing form labels
+                                                                                                      Invalid ARIA attributes
+                                                                                                   Incorrect heading structure
+                                                                    It finds many technical problems, but it cannot judge everything—for example, whether
+                                                                                    the content is clear or the experience feels easy to use.
+                                                                    the equivalents are Apple's Accessibility Inspector (for iOS) and Google's Accessibility
+         Is there an equivalent testing for native apps?
+                                                                                                    Scanner (for Android)
+       Does that happen when we upload the .aab file in
+                                                                               can you please elaborate whatdo you mean by “that” happen …
+                      console.google?
+By scanning the entire page using axe-core, will it also account
+   for hidden elements which will be shown conditionally or
+                                                                   you need to trigger them first if needed to open/expand/dropdown or something like that
+ something which opens or is displayed on a click or any user
+                           action?
+Is there an equivalent testing for native apps? Does that happen   Google Play Console doesn't run accessibility checks on the .aab file. For native apps,
+when we upload the .aab file in console.google when submitting     Google's Accessibility Scanner runs on a live device/emulator, and Apple's Accessibility
+                          in production?                                                            Inspector covers iOS.
+                                                                    Most major IDEs support them, but usually through plugins, libraries, or command-line
+                                                                                                tools—not automatically.
+
+           will these test supported by all the IDEs?                            Android Studio: best support for Android accessibility tools.
+                                                                            VS Code/WebStorm: can use axe-core, Lighthouse, and ESLint plugins.
+                                                                                         Xcode: includes accessibility tools for iOS.
+                                                                                  You may still need to configure them and run them in CI.
+                                                                                    ARIA must update whenever the content or state changes.
+
+                                                                                                            For example:
+ how is ARIA managed when we are working with applications
+                                                                                     Update aria-expanded when a menu opens or closes.
+that generate dynamic content, lets say an ecommerce or social
+                                                                                    Use aria-live for new notifications or status messages.
+                    networking platform?
+                                                                                       Move focus when a dialog or page section opens.
+                                                                                       Ensure new content has proper labels and roles.
+                                                                        The framework can update these attributes, but developers must define the correct
+                                                                                                           behavior.
+                                                                                                Yes. Use automated tools such as:
+
+                                                                                                          axe-core in CI
+  I am more towars not writting any test spec for accesibility, is
+                                                                                                      Lighthouse or WAVE
+there any way or a tool that automatically take care and alert the
+                                                                                                      eslint-plugin-jsx-a11y
+                  user for accesibility issues?
+                                                                                          Android Accessibility Scanner for mobile apps
+                                                                       They can automatically detect many common issues and alert you. However, no tool
+                                                                     catches everything, so basic keyboard and screen-reader checks are still recommended.
+                                                                                                Yes. axe-core cannot reliably judge:
+
+                                                                                                Whether content is clear or meaningful
+                                                                                                 Whether the focus order feels logical
+     Is there any such scenario whic axe-core cant cover ?                               Whether a screen-reader user can complete a task
+                                                                                      Whether a color choice communicates important meaning
+                                                                                      Whether dynamic updates are announced at the right time
+                                                                                             Whether keyboard navigation feels intuitive
+                                                                           It finds technical problems, but human testing is still needed for real usability
+                                                                                       It is test code, not part of the app’s user-facing code.
+
+ whatever test code is inserted for axe-core is is part of actuall      You run axe-core during development or CI to inspect the rendered page. It reports
+      source code or it is jsut a test code for source file?                            issues but does not change your production app.
+
+                                                                                Usually, it is kept in test files and excluded from production builds.
+                                                                             The fastest safe approach is incremental, not a one-click AI rewrite:
+
+                                                                                 Run an automated audit with axe-core, Lighthouse, and WAVE.
+                                                                                 Use AI to group and prioritize issues, then suggest code fixes.
+                                                                       Fix common high-impact problems first: keyboard access, focus, labels, contrast,
+   Lets assume that there is a enterprise legacy production
+                                                                                                    headings, and images.
+application which has zero compliance to ada and accessibility.
+                                                                                Add automated accessibility checks to CI to prevent regressions.
+                  What is the best and fastest
+                                                                              Test key user journeys manually with keyboard and screen readers.
+        approach using AI to take it from 0 to AA rating?
+                                                                           Gradually update shared components so fixes apply across many pages.
+                                                                                       Have accessibility experts validate the final result.
+                                                                   AI can speed up remediation, but it cannot guarantee WCAG AA compliance. Also, ADA
+                                                                    is a legal requirement; WCAG 2.1/2.2 AA is the technical standard commonly used to
+                                                                                                     support compliance.
+                                                                                              For a dynamic trading dashboard:
+
+                                                                                         Use proper headings, landmarks, and labels.
+                                                                            Use aria-live carefully for important updates, not every price change.
+                                                                                         Let users pause, filter, or control live updates.
+how would we make a web app accessible where the nature of
+                                                                                     Ensure everything works with keyboard navigation.
+ content is extremely dynamic in nature, for example a trading
+                                                                                            Keep focus stable when data refreshes.
+                         dashboard.
+                                                                                Use color plus text/icons—not color alone—to show changes.
+                                                                                      Provide accessible tables or summaries for charts.
+                                                                                    Test with screen readers and reduced-motion settings.
+                                                                   The main rule: don’t overwhelm users with constant updates; give them control over what
+                                                                                                         is announced.
+                                                                   For a new custom control, don’t create a new ARIA role. Use the closest standard role,
+                                                                        such as button, slider, or dialog. icon-only buttons need an accessible name:
+
+how to degin new aria eg new graphic like button same as your                                     <button aria-label="Like">
+                face and how it is managed?                                                                   👍
+                                                                    </button> The browser and screen reader understand the standard role and label. You
+                                                                        must also implement keyboard support, focus styles, and state attributes like
+                                                                                            aria-pressed="true" when needed.
+                                                                     Yes, you can ask an AI model to review a .jsx or .tsx file and suggest WCAG 2.1 AA
+                                                                                                       improvements.
+once code is developed for example .jsx ot .tsx file, we can ask
+directly to AI models to make it WCAG 2.1 AA compilent right,
+                                                                    However, AI cannot guarantee compliance. Afterward, run tools like axe-core and test
+                                                                                     with keyboard navigation and a screen reader.
+we have developed a workaround to develop code which is the
+better version of this by developing our protocols. IMplementing                               Hi ankit, what is your question ?
+                such systems for all our projects
+ for ARIA complaince if I can update “skills.md” with the ARIA     Yes If you encode your ARIA requirements, component patterns, and acceptance criteria
+  complaint taht I need for AI agent will it generate the ARIA     into a SKILL.md, the AI agent will use it as grounding and generate ARIA-compliant code
+                       complient code ?                                                                    consistently
+                                                                   Yes, that's a solid approach a standardized internal protocol (prompt templates, axe-core
+           the question is if that’s the right approach               CI gates, review checklists) applied consistently across projects is exactly the right
+                                                                                                            direction
+                                                                                          npx create-next-app@latest a11y-lab \
+                                                                                                --typescript --tailwind --eslint \
+                                                                                              --app --src-dir --import-alias "@/*"
+                                                                                                   npx shadcn@latest init -d
+             Can you share the command in chat                                             npx shadcn@latest add button dialog
+                                                                                       npm i -D jest jest-environment-jsdom ts-node \
+                                                                                             @types/jest @testing-library/react \
+                                                                                       @testing-library/dom @testing-library/jest-dom \
+                                                                                                   jest-axe @types/jest-axe
+                                                                             This means Git is not installed or not added to your Windows PATH.
+  git' is not recognized as an internal or external command,\r
+                  operable program or batch file.                                                           Try this:
+
+    You can also try a previous version to see if that works:                                     Install Git from git-scm.com.
+                  npx shadcn@4.15.0 init -d                                                  Restart your terminal or VS Code.
+                                                                                        Check it: git --version npx shadcn@latest init -d
+                                                                    Yes, but axe-core cannot review source code alone. It checks the rendered webpage.
+
+                                                                                                      In Cursor, you can:
+
+shall we use axe-code in cursor , for reviewing the robot code ?                       Ask AI to review the JSX/TSX for accessibility.
+                                                                                                   Run the app in a browser.
+                                                                                             Run axe DevTools or axe-core tests.
+                                                                                                    Fix the reported issues.
+                                                                               Use both: AI for code review, axe-core for actual browser testing.
+                                                 Mostly, yes. axe-core checks web pages after they are rendered in a browser or
+                                                                         browser-like test environment.
+ok axe-code is used only for browser testing ?
+                                                     It can be used with tools like Playwright, Cypress, Jest, and Storybook.
+
+                                                   It is not designed to check mobile apps or raw JSX/TSX files by themselves.
+

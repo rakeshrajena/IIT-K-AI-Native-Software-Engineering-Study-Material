@@ -1,0 +1,326 @@
+                             Question                                                                        Answer
+
+                                                                     ORM is a way for your code to use classes and objects instead of writing SQL by hand
+                                                                                — a table becomes like a class, a row becomes like an object.
+                         What is ORM?
+                     What is "Async support"?
+                                                                       Async support means the program can wait for slow work (like a database) without
+                                                                                  freezing, so it can handle other requests at the same time.
+
+
+                                                                     No. TypeScript becomes JavaScript, not Python — you can use TypeScript for the UI
+Can we use TypeScript to write or build Phython based application?
+                                                                          and Python for the backend, but you don’t write a Python app in TypeScript.
+
+                                                                     An idempotent operation means that making the same request multiple times delivers
+   Please explain the "Idempotent" means wrt POST and PUT
+                                                                                     the exact same server state as making it just once
+
+                                                                      I’ll inform the team. although PATCH updates only the fields you send, not the whole
+                     We have ‘Patch’ as well
+                                                                                 record. PUT usually replaces everything; PATCH is a partial update.
+
+                                                                      They do different jobs. FastAPI() creates your web app (the thing that handles HTTP
+     what is difference between exec() call and FastAPI() call        requests). exec() runs a statement or command (often SQL) — it does not create an
+                                                                                                               API.
+
+                                                                     Yes — same idea. Both check that data matches a shape (types, required fields). Zod
+                Is pydantic similar to zod in nextjs?
+                                                                       is TypeScript (Next.js); Pydantic is Python. Neither talks to the database by itself.
+
+                                                                     Web App is the final application containing the frontend, backend and middleware but
+          We can create Web App via FastApi is it true?              FastAPI is used to create APIs which communicate with the backend to show results
+                                                                                                   using an UI i.e. the frontend
+
+                                                                         Grouping data means creation of entities for which information can be grouped
+              I am unable to understand Group Data
+                                                                                together like for a User we can store username, age, name, etc.
+
+                                                                     Partly. Both cut boilerplate (constructor, equals, printable form). They are not the same
+  Does dataclass follow similar encapsulation techniques which
+                                                                     as Java encapsulation — Python dataclasses usually expose fields directly, not private
+                      lombok offers in Java
+                                                                                                          fields with getters.
+
+                                                                     Native Python (from dataclasses import dataclass, since 3.7). FastAPI did not invent it;
+     is “dataclass” a FastApi feature or native Python feature?
+                                                                           FastAPI more often uses Pydantic models, but can accept dataclasses too.
+It means we can write only backend code in fast api for frontrend we   Mostly yes. FastAPI is for the API (backend). The UI is usually React, Next.js, or Vue.
+                 have to use to other tech stack?                       You can serve simple HTML from FastAPI, but a rich frontend is a separate stack.
+
+                                                                        Yes. It’s related values packed together, like one object with fields — not a special
+               Is Group Data basically like an object?
+                                                                                       FastAPI type, just a bundle of data treated as one thing.
+                                                                         Give it a default, usually None: email: str | None = None. Put optional fields after
+            How to make optional param in “dataclass”?
+                                                                                                             required ones.
+   if we are giving name=value while passing params.. does the          No. With name=value, order does not matter. Order only matters for positional args
+                       sequence important ?                                                              like User("Ada", 30).
+
+                                                                        It keeps related fields together so you don’t pass a long list of loose arguments. One
+                   What does Group Data solve?
+                                                                                     object travels as a unit — easier to reuse, read, and validate.
+
+                                                                        A dataclass is a Python shortcut for a class that just holds data. You list typed fields;
+                        What is dataclass?
+                                                                                 Python auto-makes the constructor, equals, and a printable form.
+
+   Will we have to use both pydantic along with dataclass to get       No Pydantic is an enhancement over general dataclass where type checking and other
+                   features of dataclass as well?                                     features/advantages with respect to FastAPI are provided
+
+           From where we import or get refrence “Field”?                                       It's present as part of Pydantic package
+                                                                                     On the field, attach a regex. Pydantic/FastAPI: email: str =
+How we can write custom regular expression ? especiall to validate
+                                                                       Field(pattern=r"^[^@]+@[^@]+\.[^@]+$"). Zod: z.string().regex(/.../). If it doesn’t match,
+                       request-payload?
+                                                                                                        the request is rejected.
+
+                                                                       Yes, plus more. Pydantic also holds fields and builds an object like a dataclass, and it
+       so pydantic provides features provided by dataclass?
+                                                                             validates types and rules. A dataclass does not validate request payloads.
+
+                                                                       REST is a software architectural style, while RESTful describes an API or web service
+              What does REST and RESTful mean?
+                                                                                                that actually implements that style.
+
+                                                                       Use REST when a client (web, mobile, or another service) talks to your backend over
+                Where and when do we use REST?                          HTTP: GET to read, POST to create, PUT/PATCH to update, DELETE to remove.
+                                                                                      That’s the usual style for FastAPI and Next.js APIs.
+
+                                                                       Yes. Each service can be a small FastAPI app with its own API and database. FastAPI
+             Can we build microservices with FastAPI?
+                                                                              does not split the app for you — you still choose the service boundaries
+                                                                             FastAPI is faster to build and fits Python/AI well; Spring Boot is stronger for big
+     Most of the enterprise apps use springboot framework for
+                                                                          enterprise (security, transactions, Java hiring, long-term ops). Pick FastAPI when the
+microservices architecture what are the trade off to make to choose
+                                                                           team is Python and speed-to-ship matters; pick Spring when the company already
+                              fast api
+                                                                                                             runs Java at scale.
+                                                                          The editor is using a different Python than the one where FastAPI is installed. Pick the
+                    Import "fastapi" could not be
+                                                                               venv interpreter (where you ran pip install fastapi), or install FastAPI in the
+             resolvedbasedpyrightreportMissingImports
+                                                                                                       environment the editor is using.
+
+       where can I get the codebase being shared on screen?                                                  informed the team
+
+                                                                       For a POC, yes — enough. FastAPI can do JWT, OAuth2, API keys, HTTPS, and
+Does the fast api still support all the features provided by springboot
+                                                                     CORS. It is not a full copy of Spring Security; you add libraries instead of getting that
+               for a proof of concept in securing api's
+                                                                                                        whole suite built in.
+                                                                       Yes — that’s Python, not a FastAPI extra. Inherit with class Child(Parent):. For an
+   Can we create interface and extends and inherit existing class in
+                                                                      interface-like contract use ABC or Protocol. There is no Java interface / implements
+                              FastApi?
+                                                                                                             keyword.
+                                                                     Script: python filename.py. FastAPI: uvicorn main:app --reload (main is the file, app is
+     Can you put in the command to execute the python code >
+                                                                                                      the FastAPI() variable).
+                                                                      Write it on the Pydantic request model (or Body()). FastAPI turns that into Swagger.
+In swagger how to show sample payload to the user… where will that
+                                                                     Example: model_config = {"json_schema_extra": {"examples": [{"name": "Ada"}]}} or
+                          code be written ?
+                                                                                                     Field(examples=["Ada"]).
+
+If we want to run this code in our machine do we have to compile the No compile step — Python is interpreted. Run uvicorn main:app --reload, then Cmd-
+ code base first? If yes..please tell how? Also Please show how you click (Mac) or Ctrl-click the http://127.0.0.1:8000 link in the VS Code terminal. Swagger
+                   are opening this URL in VS Code                                                         is usually /docs
+
+                                                                                                             uvicorn main:app --reload
+            please ping the command to run this main.py
+                                                                             If the file starts the server itself: python main.py. Then open http://127.0.0.1:8000
+
+                                                                           Yes, once in your venv: pip install fastapi uvicorn. Then run the app. If you skip this,
+      Does before running the app need to instsall packages?
+                                                                                                                  imports fail.
+                                                                           Yes, once per project/venv: `pip install fastapi uvicorn`. Then run uvicorn. If you skip
+                                                                                                               this, imports fail.
+      uvicorn main:app --reload could u explain this command
+                                                                          uvicorn is the server. main:app means file main.py and the variable app = FastAPI(). --
+                                                                                              reload restarts the server when you save code.
+  uvicorn : The term 'uvicorn' is not recognized as the name of a
+cmdlet, function, script file, or operable program. Check the spelling       Uvicorn isn’t installed or isn’t on PATH. Run pip install uvicorn, then python -m uvicorn
+       of the name, or if a path was included, verify that the                                      main:app --reload. Or activate your venv first.
+                     path is correct and try again.
+
+                                                                                 Yes, once in your venv: pip install fastapi uvicorn. Then run python -m uvicorn
+      Does before running the app need to instsall packages?
+                                                                                         main:app --reload. If you skip install, imports and uvicorn fail.
+              the screen is not visible entirely for vscode                                                  it is visible to us. pls rejoin
+
+                                                                             FastAPI returns JSON (return {"key": "value"} or a Pydantic model). The .ts function or
+ How data or keys: can be transfered back from FastAPI end point
+                                                                              tool fetches that URL and reads the JSON. There is no special Python-to-TypeScript
+  i.e. from python file to .ts file function or 'tool' interface function
+                                                                                                      pipe — it’s the HTTP response body.
+
+                                                                              Validation runs before the object exists, so there is no self. @classmethod gives cls
+    Why the @classmethod decorator for validate_age function?
+                                                                                   (the class) instead — Pydantic’s validator sits on the class, not an instance.
+
+                                                                             Yes. Use account_type: Literal["savings", "checking"] for a fixed list of strings. Pydantic
+     Cant we use Literal for savings/checkings for account type?
+                                                                                rejects anything else. An Enum is the other option if you want named constants
+
+          filed validation can be used for name and email ?                                                               Yes
+ How can I get basic understanding of these topics? It's hard for me
+                                                                                    Don’t try to get it all in one pass. Practice in this order with tiny examples
+                      to understand in first go.
+                   is this DI same as springboot DI?                                                                      Yes
+Unlike springboot instead of adding the dependency in pom.xml, in
+python we just have to install the libs and import to the .py files- is it                         Yes Depends is used to link the dependency
+                                correct?
+                                                                              Using a dependency injection system (like Depends in FastAPI) instead of manually
+ What is the significance of dependency here? I can simply just call
+                                                                              calling a function inside your API endpoint handles execution order, code reuse, and
+                 that function inside the api endpoint
+                                                                                                               testing automatically.
+
+how to get install uvicorn? In the prerequisites document "Conda and
+Sqlite Viewer Extension for Visual Studio Code" were listed to install.                                uvicorn is installed along with fastapi
+      what are the other packages to install for today's session?
+
+in FastApi, function/endpoint level dependency how input param of              You don’t pass token yourself. FastAPI looks at get_current_user(token=...), takes
+declared dependeny can be pass? like in given example we are not              token from the request (usually the header), then Depends(get_current_user) injects
+passing token to get_current_user while defining in GET profile call                                    the user it returns into your GET.
+                                                                                                         class TokenAuth:
+                                                                                                   def __call__(self, token: str):
+                                                                                                       return {"user": token}
+                                                                                                        auth = TokenAuth()
+              Any exmaples for object dependency?                                                       @app.get("/profile")
+                                                                                                 def profile(user=Depends(auth)):
+                                                                        return user he dependency is Depends(auth) on profile. auth is the TokenAuth()
+                                                                      object. FastAPI calls auth(token=...) for you; token comes from the request, and user
+                                                                                                     is what __call__ returns.
+
+                                                                           Wrap it in a factory that takes your param and returns the real dependency:
+
+                                                                                                    def require_role(role: str):
+                                                                                                     def checker(token: str):
+But what if in some case we want to pass any param to delclared                                 return {"role": role, "token": token}
+                 dependency? Please give examle                                                            return checker
+                                                                                                        @app.get("/admin")
+                                                                                        def admin(user=Depends(require_role("admin"))):
+                                                                                                             return user
+                                                                                       "admin" is yours; token still comes from the request.
+
+                                                                       You can call the function yourself. Depends just means FastAPI fills request inputs
+                                                                                       (like token) and you can reuse that on many routes.
+
+
+                                                                                                            # without DI
+                                                                                                        @app.get("/profile")
+What is the significance of dependency here? I can simply just call
+                                                                                                       def profile(token: str):
+                 that function inside the api endpoint
+                                                                                                  user = get_current_user(token)
+ can u tell this with exmaple code wih using di without using di ?
+                                                                                                            return user
+
+                                                                                                             # with DI
+                                                                                                        @app.get("/profile")
+                                                                                          def profile(user=Depends(get_current_user)):
+                                                                                                            return user
+
+                      why yield is used for?                            It’s for making a function return values one at a time instead of all values at once.
+                                                                             back_populates: both sides of a link know each other (User.posts ↔ Post.user).
+        what is back_populates, cascade and delete-orphan?                 cascade: child rows follow parent actions (save/delete). delete-orphan: if you drop a
+                                                                                       child from the parent’s list, that row is deleted from the DB.
+
+                                                                            you can use it to store alphanumber. it doesn’t impact the functionality for this app.
+ why account_number is created as String instead of number or int?
+                                                                                  although in production, everything depeneds on domain and business
+
+                                                                     Read a language's idioms and write small programs daily rather than just tutorials,
+General Question: How to be good a t understanding and writing any
+                                                                   then rewrite old code once you know better patterns, that repetition builds real fluency
+                        programming language?
+                                                                   faster than passive study. Pick one project you actually care about, build it end-to-end,
+                                                                        and deliberately read other people's code in that language to see how fluent
+     I am still struggling. I want to be fluent. Any suggestions?
+                                                                                                programmers structure things.
+
+                                                                            You could create accounts inside POST /users. We don’t so each resource stays
+ We arent creating accounts in the users POST call. Why not? We
+                                                                           simple: create the user first, then POST /accounts. Mixing them makes the payload
+                      technically could right?
+                                                                                                              and errors harder.
+
+                                                                          db.query is old SQLAlchemy 1.x. db.scalars(select(...)) is 2.0: you write a select, run it,
+                  why db.scalars and not db.query ?
+                                                                                        and get model objects (not raw rows). Same job, newer API.
+
+                                                                                     Same jobs, Prisma instead of SQLAlchemy: const user = await
+                                                                                          prisma.user.findUnique({ where: { id } }); // ~ db.scalar
+     Can you show examples by using prisma ORM instead of
+                                                                                       const users = await prisma.user.findMany(); // ~ db.scalars
+                        aqlalchemy?
+                                                                                    await prisma.user.create({ data: { name, email } }); // POST /users
+                                                                                   await prisma.account.create({ data: { userId: id, type: "checking" } });
+
+is there any specific reason we are using SQLite or we can use any        SQLite is for class/demo: one file, no server. FastAPI can use Postgres, MySQL, etc.
+                           DB with fastapi?                                     — change the DB URL and driver. The API code stays mostly the same.
+
+
+  Hi, let say i have a vps, in which i have created a fastapi app. I am
+ connected it to through ssh. So, let say im using an llm to make the
+schema, model, crud, and router file. but everytime the llm generates       Don’t copy-paste. Use VS Code Remote-SSH so the LLM/editor writes files on the
+  something, i need to manually, copy paste the files and entire thing      VPS. Or git: generate locally → git push → on the VPS git pull and restart uvicorn.
+in the vps, is there any way that this could be automated. Something          That’s the usual sync; FastAPI has no Supabase-style live SQL editor built in.
+like a SUPABASE SQL editor, the chnages are sync somehow in the
+                                   vps?
+ why to use depends when current function can call the dependent           You can call it yourself. Depends is for reuse: FastAPI fills request inputs (like token)
+                        method it self ?                                    once and you attach the same check to many routes without repeating that wiring.
+
+                                                                              Not really. Prisma’s client is for TypeScript/Node (prisma.user.findMany()). In
+           can we use prisma functions directly in python?                  Python/FastAPI use SQLAlchemy or SQLModel — don’t mix Prisma calls into the
+                                                                                                                  Python files.
+                                                                            Not like Spring. FastAPI Depends is for endpoint functions (and other Depends). A
+         can we do dependency injection in the constructor?                   dependency class can take extra Depends in __init__ / __call__. Don’t expect
+                                                                                                     @Autowired on every constructor.
+
+   For complete chat bot application.... if we want to use one big A file DB is SQLite — both work. If the API is Python/FastAPI, use SQLAlchemy. If it’s
+database file then which ORM shall we use PRISMA or Sqlalchemy?            TypeScript/Next.js, use Prisma. Don’t use both on the same database.
+
+                                                                           It’s “mini FastAPI” because it uses the same style: @router.get, Depends, same route
+     why apirouter called as mini fast api ? if it snot standlaone          APIs. You then include_router on the real app. It’s not standalone — uvicorn still runs
+                                                                                                             app, not the router.
+                                                                              Yes — same idea, different names. Router ≈ controller, Pydantic model ≈ DTO, a
+ is this modularity something like we have different service, dto and
+                                                                            Python module with DB logic ≈ service. FastAPI does not force those folders the way
+                  cotrollers in spring boot application?
+                                                                                                                 Spring does.
+
+Can we use dashboard for the healthcheck external api for the alerts
+                                                                                                yes it can be developed as a seperate module
+            with observability and some visualization
+
+Do we have to rewrite all the endppoints in v2, even if some of them
+                              has not changed?
+                If yes, will it not cause code duplication?                Yes its a choice you can retain all the endpoints or add/delete/update some endpoints
+If no, If we will include only changed endpoints in V2, then will it not                          but v2 is completely seperate from v1...
+be confusing for client, since for few endpoints then will call v1 and
+                         for some they will call v2.
+
+   we can deploy v1 version snapshot to test on separate server
+                                                                                                                      Yes
+                             instance
+                                                                           Use a version (or updated_at) on the row: save only if it still matches; if not, return 409
+ Sir any real time concurrent system api in case of multiple admin
+                                                                            Conflict and ask to reload. A normal DB transaction alone does not stop two admins
+           modifying same time at persistance to handle
+                                                                                                           overwriting each other.
+                                                                  Row-level (SELECT … FOR UPDATE) locks one DB row for a short transaction —
+                                                                   good for money/inventory. Resource-level locks a bigger thing (e.g. “order 123”) in
+             like row level lock or resource level
+                                                                  Redis/app. For two admins in a form, version + 409 is usually simpler than holding a
+                                                                                                         lock.
+                                                                  Yes. A gateway (Nginx, Kong, AWS API Gateway) is the usual place for rate limits.
+     Can we use rate-limiting and gateway for FastAPIs?          You can also limit inside FastAPI (SlowAPI/Redis). Gateway-first is cleaner when you
+                                                                                                     have many services.
+                                                                 Yes, when your API calls another service. If that service fails a lot, stop calling it for a
+Also any concept like circuit-breaker we can use for FastAPIs?   while (fail fast). Use aiobreaker / circuitbreaker, or do it in the gateway. Not needed for
+                                                                                                     a local SQLite demo.
+

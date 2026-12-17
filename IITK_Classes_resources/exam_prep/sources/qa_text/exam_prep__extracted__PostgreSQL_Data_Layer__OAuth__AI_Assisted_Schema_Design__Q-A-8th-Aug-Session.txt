@@ -1,0 +1,779 @@
+                                Question                                                                        Answer
+                                                                           One API call can still hit multiple tables — you combine them in the service layer,
+     what if we need data from multiple tables in the same api call?
+                                                                                                              usually with SQL.
+                                                                             No. GraphQL does not remove the need for server-side handlers. It changes
+                                                                             what you write, not whether you write them. GraphQL replaces many REST
+  Does it mean that if GraphQL is present then we don't need manual         routes with one GraphQL endpoint + resolvers. You still write server logic; the
+  implementations of POST, GET request handler APIs in route.ts on                                     shape is just different.
+                             server side
+                                                                                    If you're on Next.js route.ts, you'd typically have something like
+                                                                           app/api/graphql/route.ts instead of ten separate REST files — not zero handlers.
+                                                                           Prisma = mostly relational DBs. For NoSQL, use the official driver or an ODM like
+does PRISMA works only with postgres? Do we have similar libraries for
+                                                                            Mongoose for MongoDB. There isn’t one universal Prisma equivalent across all
+                             NoSQL
+                                                                                      NoSQL databases — each DB has its own ecosystem.
+                                                                                           Prisma can call them, but not manage them well.
+
+                                                                                                           Stored procedures
+      Can Prisma handle Stored Proc and user defined functions?
+                                                                              No first-class support — you can't define or migrate stored procs in Prisma
+                                                                                                              schema.
+        Do we use the ORM in Azure Cosmos DB for mapping?                                Use the Cosmos SDK (or Mongoose for Mongo API)
+  If possible, could you also include GraphQL Federation and provide           GraphQL Federation lets multiple teams run separate GraphQL services
+          some references or resources to learn more about it?                       (subgraphs) that compose into one unified API for clients.
+                                                                           Prisma adds a thin layer of cost. For typical backends it’s negligible compared to
+   As we are adding one more layer of prisma between backend and
+                                                                              Postgres and network time. Optimize the DB (indexes, query shape) before
+          postgres, will it slow down the processing time ??
+                                                                                                  worrying about removing Prisma.
+                                                                             Prisma for day-to-day app data. For reports — SQL you control (raw, view, or
+then how do we handle a scenarion where we have a complexy query for
+                                                                              function), often async, sometimes on a read replica so you don’t slow down
+                      say a report generation?
+                                                                                                           production writes.
+                                                                              Yes — GraphQL Federation is built specifically for that: each microservice
+                                                                              exposes its own GraphQL subgraph (its own schema and resolvers), and a
+Can we have the hands on GraphQL Federation with microservices like          gateway (like Apollo Router or GraphQL Mesh) stitches them into one unified
+                           structure?                                       graph for clients to query. If you want, share your service boundaries and I can
+                                                                           sketch a concrete federation setup (subgraph schemas, entity keys, and gateway
+                                                                                                  config) for hands-on implementation.
+                                                                             Don’t pick or drop Prisma for reports because of speed. Pick how you run the
+   so this is not the consideration for a report genration scenario? rt?
+                                                                                   query (SQL, async, replica) based on report size and freshness.
+                                                                                   Yes. Prisma can be pointed at an existing database with data already in it by
+      Can Prism be configured for an existing DB with some data?                 running `prisma db pull` (introspection) to generate a matching schema from your
+                                                                                   current tables, after which you configure the connection and use it as normal.
+                                                                                  No. Pydantic only validates and types Python objects — it does not connect to
+                                                                                   Postgres or read your DB schema. For the Prisma-like part in Python, use
+                 cant we do same with pydantic models?
+                                                                                        SQLAlchemy or SQLModel for DB access, and Pydantic for API
+                                                                                                            request/response models.
+                                                                                 Yes. Prisma's own introspection command, `prisma db pull`, does exactly that by
+    or is there a tool exist to geerate a schema from the existing DB?           reading your existing database and generating a matching `schema.prisma` file
+                                                                                                                  automatically.
+                                                                                 TypeScript and FastAPI types only protect your app code — not your database.
+
+                                                                                                                  Prisma adds:
+
+                                                                                 Talks to Postgres — connection pooling, queries, transactions (types alone can't
+Hi, i just joined the meeting, please can we discuss what advnatage does
+                                                                                                                     do this)
+  prisma give us? i mean we are already using typescript for type safety
+                                                                                  Schema ↔ code sync — if a column is removed in DB, Prisma types break at
+ and using fastapi in backend with explicitly declared fields, isn't this just
+                                                                                                                    build time
+                       an extra step? i dont understand
+                                                                                                   Migrations — version-controlled DB changes
+                                                                                  Query builder — type-safe where, include, select without hand-writing SQL for
+                                                                                                                every CRUD call
+                                                                                  Without Prisma you'd still need something — raw SQL, pg, SQLAlchemy, etc.
+                                                                                      You'd manually keep types in sync with the DB, which drifts over time.
+                                                                                   Prisma is open source (Apache 2.0). The core ORM, CLI, and client are free.
+                   IS Prisma a open source ORM tool?                                 Some extras — like Prisma Data Platform / Accelerate — are paid cloud
+                                                                                                   services, but the ORM itself is open source.
+                                                                                      Yes, they work well together — but they serve different roles.
+
+                                                                             Prisma defines your DB schema (schema.prisma) and generates a type-safe
+                                                                                                        client for Postgres.
+
+                                                                                GraphQL defines your API schema (what clients can query) — usually in
+Can we use or setup GraphQL with Prisma as type, model and schema
+                                                                                   .graphql files or code-first with Pothos, Nexus, or TypeGraphQL.
+                      also define in GrsphQl?
+                                                                                       Typical setup: Prisma talks to the DB; GraphQL resolvers call
+                                                                            prisma.user.findMany() etc. You can generate GraphQL types from Prisma with
+                                                                           tools like Pothos + prisma plugin or typegraphql-prisma, but you still maintain two
+                                                                             layers — DB schema (Prisma) and API schema (GraphQL) — unless you use
+                                                                                                          codegen to sync them.
+                                                                             Yes, Prisma lets you select specific columns instead of getting the full row: by
+                                                                              default a query like `findMany()` returns all scalar fields, but you can pass a
+ can we get /Select specific columns in the result or it would give the
+                                                                            `select` option (e.g. `prisma.user.findMany({ select: { id: true, email: true } })`) to
+            complete db rows of the result as the object .
+                                                                             fetch only the columns you want, or use `include` to also pull in related tables'
+                                                                                                       data alongside chosen fields.
+                                                                           Prisma is a TypeScript/JavaScript ORM that uses a separate declarative schema
+                                                                            file to generate a fully type-safe client with explicit, stateless queries and built-in
+                                                                             migrations, whereas Hibernate is a Java/JPA ORM that maps annotated entity
+                                                                             classes directly to tables and manages them through a stateful, session-based
+             How is it different from Hibernate ORM tool?
+                                                                               persistence context with implicit dirty-checking and caching. In short, Prisma
+                                                                           favors explicit, type-safe simplicity for the JS ecosystem, while Hibernate offers a
+                                                                           more feature-rich but implicit, "enterprise" object-relational mapping model for the
+                                                                                                              JVM ecosystem.
+                                                                             You can still run complex queries — just not always through Prisma's builder.
+
+                                                                                       Simple CRUD → use Prisma's API (findMany, create, etc.)
+if using prisma , then we can write only simple crud queries, what if we
+                    want custom or complex queries?
+                                                                               Complex queries → use $queryRaw or $executeRaw with your own SQL
+                                                                            (JOINs, CTEs, aggregations, reports). Prisma runs the SQL and returns results
+                                                                                             — you keep the connection and pooling.
+                                                                                   Prisma can be vulnerable to SQL injection when using its raw query
+                                                                              methods—like `$queryRawUnsafe` or `$executeRawUnsafe`—if user input is
+                                                                                             directly concatenated into the query string, e.g. ``
+Can you please provide an example where prisma might also be prone to              prisma.$queryRawUnsafe(`SELECT * FROM User WHERE email =
+                            SQL Injection                                           '${userInput}'`) ``, since these methods bypass Prisma's automatic
+                                                                               parameterization. This risk doesn't apply to the standard type-safe API (like
+                                                                             `findMany` with `where` clauses) or to `$queryRaw` used properly with tagged
+                                                                                  template literals, both of which safely parameterize inputs by default.
+                Is it required to install PostgreSQL also?                  Prisma doesn't include Postgres — you need a Postgres database somewhere.
+                                                                                       Yes, you can see the SQL. Enable query logging in Prisma:
+ Can we see the SQL generated by prisma , is there a chance the SQL
+ generated by prisma for complex queries is not fully optimized and can                   const prisma = new PrismaClient({ log: ['query'] });
+                          be slow to run ???                                  Or use Prisma Studio, or inspect logs in dev. You’ll see the exact SQL sent to
+                                                                                                                Postgres.
+                                                                            Different port. Prisma Studio is a local web UI (usually http://localhost:5555) that
+ does prisma studio run on different port or same as postgresql server?     connects to your Postgres server (default port 5432). Studio doesn't replace or
+                                                                             run on the same port as Postgres — it's a separate dev tool on your machine.
+                                                                                       Prisma protects you in both cases — if you use it correctly.
+
+                                                                                Normal Prisma queries (findMany, create, etc.) — fully safe. Prisma uses
+                                                                                   parameterized queries; user input never goes into the SQL string.
+
+                                                                                              $queryRaw with tagged template — also safe:
+  then again its query raw which is query right then sql injection ? then
+                                                                               await prisma.$queryRaw`SELECT * FROM users WHERE id = ${userId}`;
+                         prisma? could u explain
+                                                                                Prisma turns ${userId} into a bound parameter, not string concatenation.
+
+                                                                                                  $queryRaw with plain string — unsafe:
+
+
+                                                                                 await prisma.$queryRawUnsafe(`SELECT * FROM users WHERE id =
+                                                                                                          '${userId}'`);
+                                                                             Not fully automatically on its own, Prisma only rolls back changes automatically
+                                                                               within an explicit `$transaction` block if an error is thrown (all queries in that
+               will Prisma handle rollback automatically?
+                                                                            transaction are reverted), but individual queries run outside a transaction are not
+                                                                                          automatically rolled back if a later, separate query fails.
+                                                                           Yes, Prisma essentially acts as a type-safe wrapper/abstraction layer that
+                                                                      translates its client API calls into raw SQL for the underlying database (Postgres,
+                                                                      MySQL, SQLite, etc.), whereas a JPA/CRUD repository (like Spring Data JPA) is
+So can we say Prisma acts as a wrapper on top of any database ? How     itself built on top of a full ORM (Hibernate) that manages a stateful persistence
+           is it different from directly crud/jpa repository ?         context, entity lifecycle, and implicit dirty-checking—so Prisma is generally more
+                                                                               lightweight and explicit, while JPA repositories offer more automatic,
+                                                                         object-graph-aware persistence management at the cost of added complexity
+                                                                                                             and "magic."
+                                                                      Not universal — only supports specific DBs (Postgres, MySQL, SQLite, etc.), not
+                                                                                                    Cosmos, Redis, etc.
+                                                                        Complex SQL is awkward — heavy JOINs, CTEs, reports → you fall back to
+                                                                                                         $queryRaw
+                                                                         Stored procs / UDFs — callable but not managed in schema or migrations
+                                                                                     N+1 risk — careless include can fire many queries
+                                                                            Generated SQL — may be slower than hand-tuned SQL on hot paths
+        Can you also talk about the limitatios of Prisma if any?                  Serverless cold starts — client + engine add startup cost
+                                                                        Two schemas to maintain — Prisma schema + GraphQL/API layer if you use
+                                                                                                            both
+                                                                       Large apps — some teams outgrow it and move hot paths to raw SQL or lighter
+                                                                                                     tools (Drizzle, pg)
+                                                                                    MongoDB support — limited compared to Mongoose
+                                                                       No full DB admin — migrations and Studio help, but not a replacement for DBA
+                                                                                                           tooling
+ So Prisma can be used only when we are using Javascript/Typescript    Prisma is built for JavaScript/TypeScript (Node.js, Next.js, NestJS, etc.). That's
+   based backend like nodejs, nextjs etc, correct me if I am wrong?                           where it's mature and widely used.
+                                                                      ou use Prisma for 80% simple CRUD — type-safe, no SQL strings, migrations,
+ $queryRaw / $executeRaw = write custom SQL yourself for complex
+                                                                         schema sync. For the 20% complex cases (reports, CTEs), you drop to
+  cases then why prisma? couldnt understand if using query raw sql
+                                                                      $queryRaw only where needed. You still get connection pooling, one client, and
+                         injection ?isnt it?
+                                                                                safe parameter binding — without writing all SQL yourself.
+                                                                                      es. Prisma supports cascade delete in two ways:
+
+                                                                         Database level — set onDelete: Cascade on a relation in schema.prisma;
+                                                                         Prisma migrations apply it to Postgres foreign keys. Deleting a parent row
+                   will this support cascade delete?
+                                                                                             auto-deletes children in the DB.
+
+                                                                       Prisma Client — when you delete() a parent, related records are removed if the
+                                                                                        FK has ON DELETE CASCADE in the DB.
+                                                                                  Yes. Prisma supports MySQL (and MariaDB). Set provider = "mysql" in
+                Can Prisma ORM be used with MySQL?                              schema.prisma and point DATABASE_URL at your MySQL instance. Same
+                                                                             Prisma API — findMany, migrations, Studio — works the same as with Postgres.
+                                                                               Yes. Liquibase can be used instead of Prisma Migrate to version-control and
+                                                                             manage database schema changes via changelogs in a shared repo, since it's a
+   for shared repo push we can also use liquibase for version control
+                                                                              database-agnostic migration tool that works independently of any specific ORM,
+                      instead of using Prisma ?
+                                                                             though you'd lose Prisma's tight integration where the schema file and generated
+                                                                                        type-safe client stay automatically in sync with migrations.
+                                                                                Use upsert — one Prisma call that updates if the record exists, creates if it
+                                                                                                                doesn't:
+
+                                                                                                        await prisma.user.upsert({
+  How can we find, update, or create a record if it doesn't exist, using a                      where: { email: "gaurav@example.com" },
+                        single Prisma query?                                                           update: { name: "Gaurav" },
+                                                                                      create: { email: "gaurav@example.com", name: "Gaurav" },
+                                                                                                                    });
+                                                                              where must use a unique field (id, email, etc.). Prisma translates this to a single
+                                                                                    INSERT ... ON CONFLICT (Postgres) or equivalent on MySQL.
+                                                                              Postgres is SQL — SQL is the language; PostgreSQL is a database that runs
+                     why postgress is used not sql ?
+                                                                                               SQL (like MySQL, SQL Server, Oracle).
+                                                                               When you run prisma migrate deploy (in CI/CD or on deploy), it connects to
+                                                                                              whatever database that env var points to:
+In prisma deploy, we should have a server hosted somewhere right? How
+        does it know which prod server to deploy the schema to?
+                                                                                                    # prod pipeline sets this
+                                                                                   DATABASE_URL="postgresql://user:pass@prod-db-host:5432/mydb"
+                                                                          Prisma doesn't pick a server on its own — you tell it via DATABASE_URL.
+
+                                                                          When you run prisma migrate deploy (in CI/CD or on deploy), it connects to
+                                                                                         whatever database that env var points to:
+
+                                                                                              # prod pipeline sets this
+                                                                             DATABASE_URL="postgresql://user:pass@prod-db-host:5432/mydb"
+                                                                                                   Typical setup:
+
+                                                                                            Dev → local Postgres URL in .env
+                                                                                        Staging → staging URL in staging CI/env
+                                                                         Prod → prod URL in prod CI/env (secrets vault, GitHub Actions, Vercel, etc.)
+              ya why not use mysql or sqllite database                                                  You need:
+
+                                                                                A hosted Postgres somewhere (RDS, Supabase, Neon, etc.)
+                                                                                        Your app server deployed (Vercel, AWS, etc.)
+                                                                            Migrate step in deploy pipeline with the correct prod DATABASE_URL
+                                                                        Bottom line: Same Prisma command everywhere — the environment variable
+                                                                        decides which DB gets the schema. Wrong URL = wrong DB, so prod secrets
+                                                                                               must be locked down in CI/CD.
+
+                                                                                            ya why not use mysql or sqllite database
+
+                                                                          You can — Prisma supports MySQL and SQLite too. Postgres is a common
+                                                                                               default, not a requirement.
+ How does Prima know that what is changed in a DB for an upgrade        If someone changes prod DB manually (outside Prisma), Prisma won't know —
+         scenario? any temp tables gets created in DB?                  your repo and DB drift apart. Fix with prisma migrate diff or db pull to reconcile.
+                                                                       If both point at the same DB: bad idea for prod — migrate dev can reset data and
+                                                                       is meant for dev only. Best practice: migrate dev on local/dev DB; migrate deploy
+Then what is the difference between migrate dev and deploy if the DB                  on staging/prod with the same migration files from git.
+             server is same for deploy and migrate dev?
+                                                                            dev = develop and generate migrations. deploy = run already-approved
+                                                                                                 migrations safely in prod.
+                                                                                  Rails owns the DB via ActiveRecord: migrations in db/migrate/, snapshot in
+                                                                                                                schema.rb.
+
+                                                                                            Prisma owns it via schema.prisma + prisma/migrations/.
+I use Rails for backend. In it, I have schema.rb file. If I use prisma, will
+                                                                                 Prisma is for Node/TypeScript backends, not Ruby/Rails. A Rails app doesn't
+      the db be defined in schema.prisma or schema.rb or both?
+                                                                               use Prisma — it uses ActiveRecord, which already gives you models, migrations,
+                                                                                                               and schema.rb.
+
+                                                                                  If you somehow used both on the same DB: you'd have two sources of truth
+                                                                                 (schema.rb + schema.prisma) — they drift, migrations conflict. Don't do that.
+                                                                               Prisma is primarily built for the Node.js/TypeScript ecosystem, but it also officially
+                                                                                  supports other JS/TS-based frameworks and runtimes built on top of it, like
+    Is prisma only used for nodejs or it support other frameworks               Next.js, NestJS, Express, Deno, Bun, and even edge/serverless environments
+                                                                                via Prisma Accelerate, though it doesn't support non-JavaScript languages like
+                                                                                   Java, Python, or Go (those ecosystems have their own separate ORMs).
+  Like Prisma for relational database, do we have for non relational             Prisma works mainly with SQL databases (Postgres, MySQL, SQLite). It has
+     databases? or is it not needed or we can use Prisma itself?                     limited MongoDB support, but not Redis, DynamoDB, Cosmos, etc.
+                                                                                         Okta / Microsoft Authenticator = who you are (identity + login)
+
+                                                                                             Okta = identity platform (SSO, user directory, MFA)
+OKTA & microsoft Authenticator works as authenticators. What makes                    Microsoft Authenticator = MFA app (approves login on your phone)
+                   Oauth different from those?                                          OAuth = protocol for granting access (a standard, not an app)
+
+                                                                                           Lets an app access your data without your password
+                                                                                       Example: "Login with Google" or an API accessing your calendar
+                                                                               ActiveRecord is inside Rails; Prisma is standalone for Node/TS. If you know Rails
+    Is active recod of rails and prisma similar in what it provides?               models, Prisma Client will feel familiar — same idea, different syntax and
+                                                                                                                   ecosystem.
+                                                                                   Both are ORMs — they map database tables to code objects and handle
+                 is Prisma same as Entity frame work?
+                                                                                          queries/migrations. EF Core is Prisma for the .NET world
+                                                                       Your API checks the token on every request — the auth server issued it, your API
+                                                                                                         verifies it.
+
+                                                                                                        Common steps:
+
+                                                                                 Extract token — from Authorization: Bearer <token> header
+  How validation of access token works? Whether it's valid or not?
+                                                                         Check signature — JWT signed by auth server (Okta, Azure AD, etc.); verify
+                                                                                            with their public key (JWKS endpoint)
+                                                                         Check claims — not expired (exp), correct audience (aud = your app), correct
+                                                                                                          issuer (iss)
+                                                                          Optional — check scopes/roles (read:orders), call introspection endpoint for
+                                                                                                        opaque tokens
+                                                                          NextAuth = Azure login. Roles live in Azure app roles, your DB, or group
+                                                                         mapping — then inject into session and check on every protected route/API.
+                                                                             NextAuth handles login via Azure AD; you manage roles yourself.
+ How can we use NextAuth.js to authenticate against Azure Active
+                                                                                                             Setup:
+Directory while enforcing custom, app-specific roles or permissions?
+                                                                         Register app in Azure Entra ID (AD) → get Client ID, Client Secret, Tenant ID
+                                                                                Configure NextAuth Azure AD provider with those credentials
+                                                                                     User logs in → NextAuth gets Azure token + profile
+       session:{strategy:database } ? what does this mean?                   it means sessions are stored in your database, not in a cookie/JWT.
+                                                                          They operate at different layers — Prisma is not an API framework. Prisma
+ how prisma relates to spring boot rest data framework which also
+                                                                       replaces JPA, not Spring Boot. You still write API routes in Node; Spring Boot can
+          provides api layer if data objects are created
+                                                                                     generate those for you if you use Spring Data REST.
+                                                                         After the user proves identity (login via Okta, Azure AD, username/password),
+                                                                       the auth server issues a JWT containing claims (user id, roles, expiry). The client
+          how issue JWT and when TLS security is used?
+                                                                       stores it and sends it on later requests (Authorization: Bearer <token>). Your API
+                                                                                              validates it — no login call every time.
+                                                                        After the user logs in with username/password (checked against your DB), your
+We can also generate JWT token using certain libraries for DB based      backend issues a JWT using a library — no Okta/Azure needed. User sends
+                   authentication as well right?                                   email + password → You verify against DB (Prisma/bcrypt)
+                                                                                → If valid, sign a JWT with a secret key → Return token to client
+                                                                             Yes. NextAuth supports custom DB login via the Credentials provider.
+                                                                                                       CredentialsProvider({
+                                                                                                  async authorize(credentials) {
+                                                                     const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+                                                                        if (!user || !bcrypt.compareSync(credentials.password, user.passwordHash))
+Can NextAuth support custom auth? like verify username paswword with
+                                                                                                             return null;
+                           our own DB?
+                                                                                              return { id: user.id, email: user.email };
+                                                                                                                   }
+                                                                      }) NextAuth isn't only for Google/Azure/Okta — Credentials provider = your own
+                                                                       DB auth. You handle hashing, validation, and roles; NextAuth handles session
+                                                                                                            management.
+                                                                                                          Authorized redirect URIs:
+i believe google will not allow localhost callback URL's , sow how will app
+                                                                                            http://localhost:3000/api/auth/callback/google ← dev
+                              registrations works
+                                                                                            https://myapp.com/api/auth/callback/google ← prod
+                                                                                 JWT sessions — token in cookie/header, no DB lookup per request. Fast,
+                                                                                stateless, good for APIs and serverless. Hard to revoke instantly (valid until
+What are the use cases for JWT-based sessions compared to database                                               expiry).
+sessions? Should they ever be combined, or is choosing one enough?"
+                                                                                Database sessions — session ID in cookie, full session in DB. Easy to revoke
+                                                                              (delete row), audit trail, good when you need "logout everywhere" or instant ban.
+                                                                                            Same core architecture — different provider details.
+
+                                                                              All major providers (Google, Microsoft/Azure AD, Okta, Auth0) use OAuth 2.0 +
+  Is the Microsoft's or any other Authentication architecture similar as
+                                                                                              OpenID Connect (OIDC). The flow is the same:
+              Google, or it changes as per the provider ?
+                                                                                          App → redirects to provider login → user authenticates
+                                                                                   → provider redirects back with code → app exchanges code for tokens
+                                                                                            One is usually enough — pick based on your needs.
+
+                                                                                Use JWT if you want speed, serverless/API scale, and can live with delayed
+ Is it advisable to use both JWT and DB sessions, or is one sufficient?                               revoke (until token expires).
+
+                                                                               Use DB sessions if you need instant logout, ban users immediately, or session
+                                                                                                               audit trails.
+ should we write these code for each function? or can we enable for the
+                                                                                         Enable it app-wide — don't repeat auth in every function.
+                              entire app?
+                                                                                                        Next.js / NextAuth:
+
+                                                                                    middleware.ts — protects all matching routes in one place
+                                                                                          export { default } from "next-auth/middleware";
+                                                                              export const config = { matcher: ["/dashboard/:path*", "/api/:path*"] };
+                                                                           API routes: wrap once with a helper or use middleware — not per-function if
+                     how to do so in the app level?
+                                                                                                      (!session) everywhere.
+
+                                                                              Express/NestJS: use middleware or guards applied at router/app level.
+
+
+                                                                                    app.use("/api", authMiddleware); // all /api routes protected
+  Can we make the redireect url dynamic, the page where the user last
+                                                                           Yes — pass the original page as a callbackUrl and redirect there after login.
+        visited or from page where the authentiction started ?
+                                                                         OAuth 2.0 is the protocol (how apps get permission to access resources). JWT is
+                                                                                     a token format (how identity/permissions are packaged).
+
+                                                                                                           Relationship:
+                   How JWT is related to OAuth2.0?
+                                                                              OAuth defines the flow (login → get token → use token on API calls)
+                                                                         JWT is one way to encode the access token or ID token — not required, but very
+                                                                                                            common
+                                                                         OAuth flow → issues tokens → token is often a JWT (signed JSON with user id,
+                                                                                                        scopes, expiry)
+                                                                                                       Yes — that's correct.
+
+                                                                           OAuth 2.0 defines how you get a token (flows, grants, endpoints). It does not
+                                                                                               mandate JWT as the token format.
+   JWT is one way of implementation to tokenize in OAuth 2.0 - is this
+                                                                                                           Token can be:
+                          correct thinking?
+                                                                             JWT — structured, self-contained, verifiable locally (most common today)
+                                                                                  Opaque — random string, validated by calling the auth server
+                                                                            So: OAuth 2.0 = the protocol. JWT = one popular implementation choice for
+                                                                                            encoding the token. Your thinking is right.
+what is best for an intranet application? an application inside a company? For an internal company app, use your company's identity provider (SSO) — not
+                          not exposed to outside?                                                    DIY username/password.
+                       is bcrypt part of NextAuth?                        No. bcrypt is a separate npm package (bcrypt / bcryptjs), not part of NextAuth.
+                                                                             Salt rounds = how many times bcrypt hashes the password. Higher = slower to
+                         what is 12 salt rounds?
+                                                                                                       crack, slower to verify.
+                                                                                     You don't need to do it manually — bcrypt does it automatically.
+
+                                                                             Every call to bcrypt.hash() generates a unique random salt and embeds it in the
+                                                                                                               hash string:
+
+                                                                                               const hash = await bcrypt.hash(password, 12);
+ How can we use a unique salt for every user's password with bcrypt?
+                                                                                 // Result: $2b$12$R9h/cIPz0gi.URNNXjiYAu... ← salt is inside this string
+                                                                                             Store only passwordHash in DB — salt is part of it.
+
+                                                                                                                 On login:
+
+                                                                                   await bcrypt.compare(enteredPassword, storedHash); // extracts salt
+                                                                              bcrypt only hashes and verifies passwords (part of authentication). It does not
+                                                                                    handle authorization (who can do what). After login, you still check
+Does bycrypt uniformly apply the authorization ? is it natively compatible
+                                                                                roles/permissions in middleware or API routes separately. It's just an npm
+                          with claude code?
+                                                                             package (bcryptjs / bcrypt) — works in any Node.js/Next.js project, including one
+                                                                              you build with Claude Code. No special integration; you install it and import it.
+                                                                       NextAuth session can auto-refresh on activity (updateAge). For OAuth provider
+                                                                      tokens (Google, Azure), you store the provider's refresh token in the jwt callback
+                                                                                   and refresh when the access token expires: // auth.ts
+                                                                                             import NextAuth from "next-auth";
+                                                                                 import GoogleProvider from "next-auth/providers/google";
+
+                                                                                         async function refreshAccessToken(token) {
+                                                                              const res = await fetch("https://oauth2.googleapis.com/token", {
+                                                                                                        method: "POST",
+                                                                             headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                                                                               body: new URLSearchParams({
+                                                                                       client_id: process.env.GOOGLE_CLIENT_ID!,
+                                                                                 client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+                                                                                                 grant_type: "refresh_token",
+How refresh token works with NextAuth.Js? Please give code example.
+                                                                                        refresh_token: token.refreshToken as string,
+                                                                                                                 }),
+                                                                                                                 });
+                                                                                                const data = await res.json();
+                                                                                                    if (!res.ok) throw data;
+                                                                                                              return {
+                                                                                                             ...token,
+                                                                                              accessToken: data.access_token,
+                                                                                expiresAt: Math.floor(Date.now() / 1000) + data.expires_in,
+                                                                                 refreshToken: data.refresh_token ?? token.refreshToken,
+                                                                                                                  };
+                                                                                                                  }
+
+                                                                                                export const authOptions = {
+                                                                                                     export const authOptions = {
+                                                                                   providers: [GoogleProvider({ clientId: "...", clientSecret: "..." })],
+                                                                                  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 }, // 30 days
+                                                                                                               callbacks: {
+                                                                                                     async jwt({ token, account }) {
+                                                                                                              if (account) {
+                                                                                            token.accessToken = account.access_token;
+                                                                                            token.refreshToken = account.refresh_token;
+                                                                                                token.expiresAt = account.expires_at;
+                                                                                                              return token;
+How refresh token works with NextAuth.Js? Please give code example.
+                                                                                                                     }
+                                                                                if (Date.now() < (token.expiresAt as number) * 1000) return token;
+                                                                                                  return refreshAccessToken(token);
+                                                                                                                     },
+                                                                                                  async session({ session, token }) {
+                                                                                             session.accessToken = token.accessToken;
+                                                                                                             return session;
+                                                                                                                     },
+                                                                                                                     },
+                                                                                                                     };
+                                                                          Yes — same purpose: manage client-side state in React. Different style and
+                                                                          complexity. For PawMatch: view toggle (grid/list) and UI state → Zustand is
+         does redux and zustand server the same purpose?
+                                                                              enough. Pet list from API → server state (React Query/SWR), not
+                                                                                                       Redux/Zustand.
+                                                                                        Stale-While-Revalidate (SWR) — the core pattern.
+
+                                                                                                             How it works:
+        Which caching technique is used by TanStack query?
+                                                                                          Return cached data immediately (even if stale)
+                                                                                                 Refetch in background from API
+                                                                                               Update UI when fresh data arrives
+                                                                                    Client-side only — in browser memory (RAM) by default.
+Where does useQuey save cache? like in indexDB on client side or on
+                         server-side?                                    useQuery cache lives in the JavaScript heap on the client while the app is open.
+                                                                                       Not on the server, not in IndexedDB by default
+with Tanstack, do we have an api call from UI to provide the data? or?   Yes — you still need an API call. TanStack Query doesn't provide data by itself.
+                                                                                                     Similar mechanism, different purpose.
+
+                                                                                 Both use React Context under the hood — a Provider wraps your app and child
+the provider of tanstack is similar to context api used in reat , does it use
+                                                                                    components access shared data. // Same pattern — Provider wraps app
+                           the same principle ??
+                                                                                                 <QueryClientProvider client={queryClient}>
+                                                                                                                   <App />
+                                                                                                           </QueryClientProvider>
+                                                                                               Stale-While-Revalidate (SWR) — the core pattern.
+
+                                                                                                                 How it works:
+          Which caching technique is used by TanStack query?
+                                                                                                 Return cached data immediately (even if stale)
+                                                                                                        Refetch in background from API
+                                                                                                      Update UI when fresh data arrives
+                                                                                              Yes — by default the cache is gone on page refresh.
+
+                                                                                   It's stored in browser memory (RAM), which clears when the page reloads.
+   SO if user refresh page then TanStack query cache will be gone?                           TanStack Query will fetch from the API again on refresh.
+
+                                                                                   To survive refresh: use the persist plugin to save cache to localStorage or
+                                                                                             IndexedDB — but that's optional and not the default.
+                                                                                Client-side data in one browser cannot leak to another user's browser. Each user
+                                                                                 has their own isolated browser memory, cookies, and cache. TanStack Query
+In a react app, how will the data leak to other users. This is supposed to
+                                                                                                       cache — only in that user's browser
+                            be client side right?
+                                                                                               Zustand/Redux state — same, per browser session
+                                                                                                       View toggle, UI prefs — no leak risk
+                                                                           TanStack Query handles server data — useState handles everything else local to
+                                                                                                the component. Use useState for:
+
+                                                                                                Form inputs (name, email while typing)
+                                                                                                          Modal open/close
+                                                                                                    Selected tab, dropdown value
+                                                                                                  Temporary UI state before submit
+            In that case, why is useState necessary here?
+                                                                                                       Use TanStack Query for:
+
+                                                                                                Data from API (pet list, user profile)
+                                                                             Cached, refetched server state Example in PawMatch: const { data: pets } =
+                                                                                  useQuery({ queryKey: ["pets"], queryFn: fetchPets }); // server
+                                                                                const [isModalOpen, setIsModalOpen] = useState(false); // local UI
+                                                                                const [searchText, setSearchText] = useState(""); // local filter input
+                                                                                                              useState
+                                                                                      State in one component — form input, modal open, toggle
+                                                                                                               Zustand
+so useState is also for client side state, when to use redux vs useState     State shared across many components — view mode (grid/list), theme, filters
+                               vs zustand?                                                            used in multiple pages
+                                                                                                                Redux
+                                                                              Large app, many teams, strict patterns — complex global state, time-travel
+                                                                                                      debugging, middleware
+                                                                           Yes — all of them. TanStack Query doesn't care what's behind the API. // Prisma
+                                                                                                            via API route
+                                                                           useQuery({ queryKey: ["pets"], queryFn: () => fetch("/api/pets").then(r => r.json())
+                                                                                                                 });
+
+                                                                                                             // GraphQL
+ Can TanStack Query be used with Mongoose, GraphQL, or Prisma?
+                                                                                             useQuery({ queryKey: ["pets"], queryFn: () =>
+                                                                                                graphqlClient.request(GET_PETS) });
+
+                                                                                    // Mongoose — same pattern, data comes through your API
+                                                                           useQuery({ queryKey: ["pets"], queryFn: () => fetch("/api/pets").then(r => r.json())
+                                                                                                                 });
+                                                                             TanStack Query (cache): Usually one queryKey for the list, e.g. ["pets"].
+                                                                          Update/delete use useMutation, then invalidate the same key to refresh the view
+                                                                               const { data } = useQuery({ queryKey: ["pets"], queryFn: fetchPets });
+what if we do update and delete on the same view? how many collection
+                              we need?                                                             const deletePet = useMutation({
+                                                                                  mutationFn: (id) => fetch(`/api/pets/${id}`, { method: "DELETE" }),
+                                                                                onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pets"] }),
+                                                                            }); No separate cache collection per action — same key, refetch after mutate.
+                                                                           No. useQuery cache is only in that user's browser — not shared across users.
+  useQuery uses cache which is shared across all the users as well?
+                                                                          Each user gets their own isolated cache in their own browser memory. User A's
+                                                                                                  cache never reaches User B.
+                                                                                                      function PetCard({ pet }) {
+                                                                                                const queryClient = useQueryClient();
+
+                                                                                                 const updatePet = useMutation({
+                                                                              mutationFn: (data) => fetch(`/api/pets/${pet.id}`, { method: "PUT", body:
+                                                                                                      JSON.stringify(data) }),
+                                                                              onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pets"] }),
+                                                                                                                 });
+
+         can we have component with both view and update?                                                     return (
+                                                                                                               <div>
+                                                                                                      <img src={pet.photo} />
+                                                                                             <p>{pet.name} — {pet.age}</p> {/* view */}
+                                                                                    <button onClick={() => updatePet.mutate({ adopted: true })}>
+                                                                                                   Apply to Adopt {/* update */}
+                                                                                                             </button>
+                                                                                                               </div>
+                                                                                                                 );
+                                                                                                                  }
+                                                                                  Yes, it triggers a refetch — but that's intentional and usually fine.
+
+will invalidating cache makes system slow as we have to fetch data from                              What happens on invalidate:
+                             server again?
+                                                                          Cache marked stale → background refetch from server → UI updates with fresh
+                                                                                                           data
+                                                                           Yes, you can use useState + fetch — it works. useQuery doesn't magically share
+ What is the purpose of useQuery then? I can directly fetch data from
+                                                                            data across users. useQuery = better developer experience + smart refetching
+server and render it inside useState? Because useQuery is not shared
+                                                                              for one user. Cross-user live updates need polling, websockets, or refetch
+ across all users, if someone else added a puppy, it wont displayed to
+                                                                             strategies — regardless of useState or useQuery. For PawMatch, refetch on
+                other users until they refresh the screen
+                                                                                      focus + invalidate after your own actions is usually enough.
+                                                                                       Yes — optimistic updates can conflict in multi-user apps.
+
+                                                                                                             The problem:
+
+                                                                                 User A optimistically marks puppy as adopted → UI shows adopted
+ But this can conflicting in multi user applications ? Optimistic Update                   User B also adopts same puppy at the same time
+                                                                             Both think they succeeded — but only one can actually adopt For PawMatch:
+
+                                                                                        Heart/favorite → optimistic update is fine (low conflict)
+                                                                              Apply to adopt → pessimistic (wait for server) — puppy can only go to one
+                                                                                                               person
+                                                                              No — not automatically. Other users' UIs only update when their browser
+    will these changes update the UI of pther users? synchronize?
+                                                                                                             refetches.
+                                                                                              pecific to each user/browser — not global.
+
+                                                                              TanStack Query cache is a key-value store in that user's browser memory:
+         is this a key value store globally or specific to user?
+
+                                                                                                 ["pets"] → [Biscuit, Nimbus, Pepper]
+                                                                                                          ["favorites"] → [1, 3]
+                                                                                            es — every query can have its own staleTime.
+
+                                                                           useQuery({ queryKey: ["pets"], queryFn: fetchPets, staleTime: 60_000 }); // 1 min
+                                                                           useQuery({ queryKey: ["profile"], queryFn: fetchProfile, staleTime: 5 * 60_000 });
+                                                                                                               // 5 min
+                                                                             useQuery({ queryKey: ["stats"], queryFn: fetchStats, staleTime: 0 }); // always
+            can we have different saletime of every query?                                                       stale
+                                                                                            Or set a default globally, override per query:
+
+
+                                                                                                const queryClient = new QueryClient({
+                                                                                           defaultOptions: { queries: { staleTime: 30_000 } },
+                                                                                                                   });
+                                                                           Server Components fetch with fetch/Prisma. TanStack Query runs on the client
+    can we use the tanstack query in the server side components ?
+                                                                                         — or prefetch on server and hydrate to client.
+                                                                                    Client side only — in the browser's memory (RAM) by default.
+
+                                                                             Not on the server. Each user has their own separate cache in their browser.
+   where does Tanquery store the data? In client side or server side?
+                                                                           Optional: persist to localStorage or IndexedDB with a plugin — still on that user's
+                                                                                                           device, not shared.
+                                                                           Yes — if you cache too much large data in browser memory, it can cause issues.
+          this may create memory issues for a large data. rt?
+                                                                            Use pagination + sensible gcTime — TanStack Query is meant for reasonable
+                                                                                  API response sizes, not dumping entire DB into browser RAM.
+                                                                                                 Yes — that's the right mental model.
+
+So if we are using mostly the server side components in next or react we                                  Where How to fetch
+can use fetch and when we need to call any api’s from client browser we                                    Server Component
+                         need to use tanstack ?                                    fetch() or Prisma directly — runs on server, no TanStack needed
+                                                                                                           Client Component
+                                                                                    TanStack Query (useQuery) — caching, loading states, refetch
+                                                                              No hard cache size limit by default — grows until gcTime removes unused
+  do we have any cache size limits for the tanstack and zustand also                                            entries
+                   stores the data in the RAM ?                                  You control it via gcTime, pagination, and how much data you fetch
+                                                                                    Browser RAM is the real limit — too much data = slow/crash
+                                                                           A primary key is the unique ID for each row in a table — no two rows can share
+                          Whats primary key?
+                                                                                                                  it.
+                                                                                                           TanStack Query
+                                                                                                    tanstack.com/query/latest/docs
+                                                                                                       TanStack best practices
+                                                                                                             Query guides
+                                                                                                                Zustand
+                                                                                                        docs.pmnd.rs/zustand
+      what are the best practices? any documentation available?
+                                                                                                         Next.js data fetching
+                                                                                      nextjs.org/docs/app/building-your-application/data-fetching
+                                                                                                               NextAuth
+                                                                                                              authjs.dev
+                                                                                                                Prisma
+                                                                                                            prisma.io/docs
+                                                                                               Reverting migrations — is it hard?
+
+                                                                                             Can be tricky. Depends on the change:
+on migrations, is it difficult to revert, whats flyway, what do we have
+                           similar for tan stack                                            Easy: add column → revert = drop column
+                                                                            Hard: drop column with data, rename, merge tables — data may be lost
+                                                                          Most tools don't auto-revert — you write a down migration manually or restore
+                                                                                           from backup. Test migrations on staging firs
+                                                                                     1. Across users (real-time sync) — WebSockets / SSE
+
+                                                                          Server pushes updates when data changes; all connected browsers receive it.
+
+                                                                              User A adopts puppy → API saves to DB → server broadcasts event
+                                                                            → User B's browser receives → TanStack Query invalidates → UI updates
+                                                                            Tools: Socket.io, Pusher, Ably, Supabase Realtime, or native WebSockets.
+
+                                                                                                          // Client listens
+                                                                                                 socket.on("pet-adopted", () => {
+                                                                                       queryClient.invalidateQueries({ queryKey: ["pets"] });
+                                                                                                                 });
+             How the broadcasting work in client side ?
+                                                                               2. Across tabs (same user, same browser) — BroadcastChannel API
+
+                                                                                    One tab updates → other tabs hear it. No server needed.
+
+                                                                                     const channel = new BroadcastChannel("pawmatch");
+                                                                                   channel.postMessage({ type: "favorite-changed", petId: 1 });
+                                                                          channel.onmessage = (e) => queryClient.invalidateQueries({ queryKey: ["pets"]
+                                                                                                             });
+                                                                                          3. TanStack Query — not true broadcasting
+
+                                                                                invalidateQueries only affects that one browser. Other users need
+                                                                                                      WebSockets/polling.
+                                                                                  Depends what you're using AI for — no single mandatory tool.
+
+                                                                                                      Schema / DB design
+                     By AI, any specific ai tool ?
+                                                                           ChatGPT / Claude — draft tables, review relations, generate Prisma schema
+                                                                                                       from description
+                                                                            Prisma + AI — describe models in plain English, paste into schema.prisma
+     any live project eg for db + AI , benfits seen                       DB + AI = Benefits: speed, personalization,
+                                                         Hash + salt = one-way, for passwords. Encryption = two-way, for data you need
+What is difference of hashed with salt and encryption?
+                                                                                        to retrieve later.
+                                                                                        Dear Learners,
+
+                                                         The code files and pre-class installation checklist for today’s hands-on session
+                                                                          have been uploaded on the Prism Platform.
+
+                                                         Kindly refer to the same and complete the required setup before joining today’s
+I can see only a word file not any module_4_lab folder
+                                                            hands-on session, which will be conducted after the Professor’s lecture.
+
+                                                                                      Access Path :
+                                                          Prism Platform → My Programs → EPGC AI Native Software Engineering →
+                                                           Live Learning → Upcoming Sessions → Session Name → View Details →
+                                                                                       Resources
+                                                                             macOS (Homebrew — most common)
+
+
+                                                                                           # 1. Install
+                                                                                  brew install postgresql@16
+                                                                                        # 2. Start service
+                                                                               brew services start postgresql@16
+     please paste steps for postgress installation
+                                                                                           # 3. Verify
+                                                                                          psql --version
+                                                                                   # 4. Open Postgres shell
+                                                                                          psql postgres
+                                                                                  # 5. Create DB (inside psql)
+                                                                                CREATE DATABASE pawmatch;
+                                                                                                \q
+                                                                                         No — WSL Ubuntu and Windows are separate environments.
+
+                                                                                    psql in Ubuntu terminal = installed inside Linux (WSL) only. Windows
+                                                                                CMD/PowerShell doesn't see it. Option A — use WSL (easiest, you already have
+I checked in my ubuntu terminal (my laptop is Windows). THere is psql
+                                                                                                                      it):
+  installed. Does this mean its installed on windows aswell? I tried it in
+     terminal but its not able to find psql when running psql --version
+                                                                                                           # In Ubuntu terminal
+                                                                                                               psql --version
+                                                                                                               psql postgres
+                                                                                   Run your app from WSL too, or point DATABASE_URL to localhost:5432.
+                                                                                                             Next.js data fetching
+                                                                                          nextjs.org/docs/app/building-your-application/data-fetching
+ i have missed live answer for : are there any study materials prescribed
+                                                                                                               TanStack Query
+for full understanding and covering full syllabus, this questions for all the
+                                                                                                        tanstack.com/query/latest/docs
+sessions , sepcially for session like fondation models where topic is vast
+                                                                                                                    Zustand
+                                                                                                            docs.pmnd.rs/zustand
+This Front end also we have to develope--the local UI that Soham sir is
+                                                                                                                     Yes
+                              showing?
+
